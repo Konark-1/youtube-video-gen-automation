@@ -1,0 +1,79 @@
+# YouTube Production Standards Bible (Permanent Project Reference)
+
+> **Purpose:** Single source of truth for the entire YouTube project (`C:\Users\Konark Parihar\Desktop\YT`).  
+> **Rule:** Never deviate from these standards unless explicitly overridden. Every script, render, and episode (`ep-01`–`ep-20`) must follow this specification.
+
+---
+
+## 1. Accounts, Infrastructure & Channel Identity
+
+| Component | Exact Configuration |
+| :--- | :--- |
+| **Account 1 (`colabA`)** | `konarkofficial@gmail.com` — Flagship Channel (`01-flagship-ip-channel`), AdSense, YPP, Brand Account, **100 Colab Pro Units/mo** |
+| **Account 2 (`colabB`)** | `konarksesto@gmail.com` — Clipping/Bounty Channel (`02-bounty-promo-channel`) + 2nd L4 Shard Worker, **100 Colab Pro Units/mo** |
+| **Local Workstation** | Windows Laptop with **6 GB RTX 4050** (~5.0 GB usable VRAM) for sequential audio alignment, SFX, `zero-render` capture, and FFmpeg assembly |
+| **Shared Colab Cache** | `/content/drive/MyDrive/yt_models` (weights) + Shared Google Drive Folder (`--assets-dir`) shortcutted to both accounts |
+| **Channel Settings** | **Country:** `India` (matches PAN / AdSense / Form W-8BEN 15% US DTAA) · **Language:** `English (United States)` · **Upload:** `14:30–16:00 UTC` (`8:00–9:30 PM IST`) |
+| **Niche & Format** | **Forensic Anime Science & Systems** (`9:45–10:30` `16:9` + `2–3×` `9:16` Shorts/week) · `$5–$10+` Tier-1 RPM · **8–12%+ CTR** wedge to clear Feb 2027 **8,000-hr YPP** gate |
+
+---
+
+## 2. Content, Copyright & YPP Policy Invariants
+
+1. **Zero Raw Anime Clips & Zero Traced Manga Scans:** Never use Toei/MAPPA/Ufotable/Shueisha assets. Use **non-infringing generic archetypes** in Flux/LTX + `zero-render` biomechanical/physics HUDs.
+2. **100% Real Human Voiceover (Single Narrator):** Never use preset AI TTS (e.g., Kokoro) on the flagship channel. Record your own voice in one sitting; use `F5-TTS` / `Chatterbox Turbo` *only* for own-voice punch-in retakes.
+3. **Copyright-Safe Comedy & Memes:** Deliver humor **deadpan** in VO while `zero-render` displays **100% original inline SVG vector gags** (`1.0–2.0s` duration) with CC0 UI/chiptune SFX—never copyrighted meme songs/clips.
+4. **No `MMAudio`:** `MMAudio` is `CC-BY-NC-4.0` (non-commercial) and **banned** from monetized videos. Use `AudioLDM 2` (for low/mid beds) + CC0 48 kHz `.wav` SFX.
+5. **AI Disclosure:** Check **"Yes" (Altered or synthetic content)** in YouTube Studio whenever photorealistic AI hero clips are included.
+
+---
+
+## 3. Canonical Execution Order (Audio-First, Silent Video)
+
+1. **Script & Retention Beats:** Write 10-min script with Frame-1 thumbnail echo, `0:15–0:25` re-hook, 2 nested open loops, mid-roll bridges (`~3:20` & `~6:50`), and a `9:50` end-screen curiosity bridge (ban *"thanks for watching"*, *"in conclusion"*, *"like and subscribe"*).
+2. **Record VO + 10s Room Tone (`audio/`):** Single sitting, locked mic gain/distance.
+3. **Local RTX 4050 Stage 1 (`local_rtx4050_audio.py trim` → `align`):**
+   * **Strict Order:** Trim dead air (`>400ms → 160ms`) **first** → run `faster-whisper` (`small.en`/`medium.en`, `int8`, `initial_prompt` with anime/math nouns) to export `alignment.json` + `captions.srt`.
+   * Trigger `zero-render` kinetic text at `word_start_ms - 60ms`.
+4. **Shard (`shard_and_merge.py shard`):** Lock `duration_sec`, `seed`, `width`, `height` in `manifest.json` (`hero_index % 2` → `colabA` / `colabB`).
+5. **T4 Stills (`stills/`):** Generate ~40 `FLUX.1-schnell` stills with locked `STYLE_SUFFIX` & `NEGATIVE_PROMPT`, then QA-approve before L4 runs.
+6. **2× L4 Silent Hero Clips (`colab_l4_hero_gen.py`):** Run `colabA` (`out_A/`) and `colabB` (`out_B/`) in parallel using 1 unified `LTX-Video` model.
+7. **Merge & Local Post (`shard_and_merge.py merge` → `stitch_video.py`):** Verify SHA-256 + `ffprobe`, apply `zero-render` + Ken Burns stills + audio mix, normalize to `-14 LUFS`, and delete `.cache/` after verification.
+
+---
+
+## 4. Technical Standards (Resolving All 26 Production Nuances)
+
+### A. Video Quality, Color & Codec (`#1–#6`)
+* **Crop & Upscale (`1280x704` → `1920x1080`):** `crop=1248:702:16:0,scale=1920:1080:flags=lanczos,unsharp=5:5:0.35:5:5:0.0` (eliminates 2.3% stretch & softens mismatch with `zero-render`).
+* **Unified Frame Rate:** **24fps CFR** across all sources (`-r 24 -fps_mode cfr`).
+* **Color Space & Anti-Banding:** Convert RGB PNGs via `zscale=matrixin=bt709:matrix=bt709:rangein=pc:range=tv,format=yuv420p` + `gradfun=strength=1.5:radius=16`. Flag all encodes `-colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -c:v libx264 -crf 16 -preset slow`.
+* **LTX Head/Tail Trim:** Generate `133` frames and trim `trim=start_frame=4:end_frame=125,setpts=PTS-STARTPTS` to remove Frame-1 exposure pop and tail blur.
+* **`concat` Contract:** Every clip must have `setsar=1,setdar=16/9,fps=24,format=yuv420p -video_track_timescale 24000 -an`.
+
+### B. Reference & Style Match (`#7–#10`)
+* **Locked FLUX Tokens:** Append `"cinematic dark-slate editorial lighting, subtle cyan rim light, 35mm anamorphic lens, high contrast"` + negative `"bright daylight, oversaturated neon, text, watermark, blurry"`.
+* **`zero-render` Unification:** Enforce `.yt-safe-zone` (`86px 154px`), `>=48px` mobile labels, subtle film-grain/vignette, and `#070B12` / `#0B0E14` obsidian base.
+
+### C. Audio Bus, Persona & Timestamp Sync (`#11–#22`)
+* **16 kHz AudioLDM 2 Rule:** Use `audioldm2` **only** for low/mid rumbles, wind, and distant impacts; use **48 kHz CC0 `.wav`** for crisp UI clicks/snaps. Resample all audio to `48000 Hz stereo pcm_s16le`.
+* **Transient Peak-Offset:** Schedule SFX at `target_visual_ms - peak_offset_ms` so impacts land on the exact frame.
+* **Persona & `F5-TTS` Match:** Pass any `F5-TTS` retake through `highpass=f=80`, mix session room tone at `-45 LUFS`, and join with `15ms` triangular `acrossfade`.
+* **Master-Bus Dynamics:** Never `loudnorm` per clip. Apply `equalizer=f=2200:t=q:w=1.2:g=-3.5` on the music+SFX bus (`1–4 kHz` vocal clarity pocket), sidechain-duck music to `-28 to -32 LUFS`, add J/L-cuts (`400ms`) and pre-punchline music drops (`-400ms`), and run `loudnorm=I=-14:TP=-1.0:LRA=7` **once** on the final master.
+* **Error-Diffusion Frame Math (Zero Drift):** Compute `end_frame[i] = round(target_end_ms[i] * 24 / 1000)` and `clip_frames[i] = end_frame[i] - end_frame[i-1]` so cumulative A/V sync error stays `<= ±20.8ms` across 10 minutes.
+
+### D. Operational & Pipeline Safety (`#23–#26`)
+* **Atomic Writes:** Write to `{shot_id}.tmp.mp4` → verify `ffprobe` → `os.replace()` → write `{shot_id}.done.json` (SHA-256).
+* **Thumbnail Continuity:** Render `thumbnail.png` (`1280x720`) from `shot_001`'s FLUX anchor + `zero-render` typography using the exact same `bt709` grade.
+
+---
+
+## 5. Workspace Script Map
+
+* [FINAL_COLAB_L4_MASTERPLAN.md](file:///C:/Users/Konark%20Parihar/Desktop/YT/FINAL_COLAB_L4_MASTERPLAN.md) — Channel strategy, 200-unit budget & workflow overview
+* [EPISODE_TRACKER.md](file:///C:/Users/Konark%20Parihar/Desktop/YT/01-flagship-ip-channel/EPISODE_TRACKER.md) — 20-episode production checklist (`ep-01`–`ep-20`)
+* [local_rtx4050_audio.py](file:///C:/Users/Konark%20Parihar/Desktop/YT/workflows/local_rtx4050_audio.py) — Local 6 GB RTX 4050 `trim`, `align` (Faster-Whisper), and `sfx` (AudioLDM 2)
+* [shard_and_merge.py](file:///C:/Users/Konark%20Parihar/Desktop/YT/workflows/shard_and_merge.py) — Deterministic `colabA`/`colabB` sharding + SHA-256/`ffprobe` merge
+* [colab_l4_hero_gen.py](file:///C:/Users/Konark%20Parihar/Desktop/YT/workflows/colab_l4_hero_gen.py) — Seeded, resumable silent `LTX-Video` I2V/T2V runner
+* [stitch_video.py](file:///C:/Users/Konark%20Parihar/Desktop/YT/workflows/stitch_video.py) — Final FFmpeg assembly & `-14 LUFS` mastering
+* [system.css](file:///C:/Users/Konark%20Parihar/Desktop/YT/01-flagship-ip-channel/_templates/zero-render/system.css) — `zero-render` design tokens & `.yt-safe-zone`

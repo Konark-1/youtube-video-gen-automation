@@ -1,0 +1,154 @@
+/* Cutaway Lab — EP01 Zero-Render Design System
+   Palette: #070B12 abyss navy • #00E5FF CAD cyan • #C4D0D9 ti-silver
+            #FF9E00 weld amber • #FF2A4B critical red
+   Fonts:   Bahnschrift (DIN-style) headers • JetBrains Mono / Consolas telemetry */
+
+:root {
+  --abyss: #070B12;
+  --cyan: #00E5FF;
+  --silver: #C4D0D9;
+  --amber: #FF9E00;
+  --red: #FF2A4B;
+  --silver-dim: #8A959E;
+  --grid-line: rgba(196, 208, 217, 0.055);
+  --grid-line-2: rgba(196, 208, 217, 0.10);
+  --font-head: "Bahnschrift", "DIN Pro", "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", "Consolas", monospace;
+  --glow-cyan: drop-shadow(0 0 6px rgba(0, 229, 255, 0.45));
+  --glow-amber: drop-shadow(0 0 6px rgba(255, 158, 0, 0.5));
+  --glow-red: drop-shadow(0 0 6px rgba(255, 42, 75, 0.55));
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 1920px; height: 1080px;
+  background: var(--abyss);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+
+body {
+  font-family: var(--font-head);
+  color: var(--silver);
+  position: relative;
+}
+
+/* ---- background layers: 3-plane parallax grid ---- */
+.bg-plane {
+  position: absolute; inset: -80px;
+  pointer-events: none;
+}
+.bg-plane.far {
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 160px 160px;
+  opacity: 0.5;
+}
+.bg-plane.mid {
+  background-image:
+    linear-gradient(var(--grid-line-2) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line-2) 1px, transparent 1px);
+  background-size: 80px 80px;
+}
+.stage { position: absolute; inset: 0; }
+
+/* ---- vignette + scanlines (fixed overlays) ---- */
+.vignette {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 78% 72% at 50% 48%,
+    rgba(7, 11, 18, 0) 55%, rgba(7, 11, 18, 0.45) 80%, rgba(7, 11, 18, 0.72) 100%);
+}
+.scanlines {
+  position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(to bottom,
+    rgba(255, 255, 255, 0.028) 0px, rgba(255, 255, 255, 0.028) 1px,
+    transparent 1px, transparent 4px);
+  mix-blend-mode: overlay;
+}
+
+/* ---- HUD chrome ---- */
+.hud-corner {
+  position: absolute; width: 34px; height: 34px; pointer-events: none;
+  border: 2px solid rgba(0, 229, 255, 0.55);
+  filter: var(--glow-cyan);
+}
+.hud-corner.tl { top: 28px; left: 28px; border-right: none; border-bottom: none; }
+.hud-corner.tr { top: 28px; right: 28px; border-left: none; border-bottom: none; }
+.hud-corner.bl { bottom: 28px; left: 28px; border-right: none; border-top: none; }
+.hud-corner.br { bottom: 28px; right: 28px; border-left: none; border-top: none; }
+
+.hud-top {
+  position: absolute; top: 30px; left: 84px; right: 84px;
+  display: flex; justify-content: space-between; align-items: center;
+  font-family: var(--font-mono); font-size: 17px; letter-spacing: 2.5px;
+  color: var(--silver-dim);
+  pointer-events: none;
+}
+.hud-top .brand { color: var(--cyan); filter: var(--glow-cyan); font-weight: 700; }
+.hud-top .live-dot {
+  display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+  background: var(--cyan); margin-right: 10px; vertical-align: 1px;
+  filter: var(--glow-cyan);
+}
+
+.hud-bottom {
+  position: absolute; bottom: 30px; left: 84px; right: 84px;
+  display: flex; justify-content: space-between;
+  font-family: var(--font-mono); font-size: 15px; letter-spacing: 2px;
+  color: var(--silver-dim); opacity: 0.8; pointer-events: none;
+}
+
+/* ---- typography ---- */
+.h1 {
+  font-weight: 700; font-variation-settings: "wght" 700;
+  color: var(--silver); letter-spacing: 1px;
+}
+.mono { font-family: var(--font-mono); }
+.cyan { color: var(--cyan); }
+.amber { color: var(--amber); }
+.red { color: var(--red); }
+.silver { color: var(--silver); }
+.dim { color: var(--silver-dim); }
+
+.label {
+  font-family: var(--font-mono); letter-spacing: 3px;
+  text-transform: uppercase; color: var(--silver-dim);
+}
+
+/* ---- section kicker (top-left of stage area) ---- */
+.kicker {
+  display: inline-flex; align-items: center; gap: 14px;
+  font-family: var(--font-mono); font-size: 20px; letter-spacing: 4px;
+  color: var(--cyan); text-transform: uppercase;
+  filter: var(--glow-cyan);
+}
+.kicker::before {
+  content: ""; display: inline-block; width: 46px; height: 3px;
+  background: var(--cyan);
+}
+
+/* ---- generic panel ---- */
+.panel {
+  background: rgba(10, 16, 26, 0.82);
+  border: 1px solid rgba(0, 229, 255, 0.28);
+  border-radius: 6px;
+}
+
+
+/* ---- YouTube Mobile Safe Zone & Readability Guardrails ---- */
+.yt-safe-zone {
+  position: absolute;
+  inset: 86px 154px; /* 8% outer safe margin + clears bottom-right timestamp */
+  pointer-events: none;
+}
+
+.mobile-label {
+  font-family: var(--font-head);
+  font-size: 52px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.15;
+}

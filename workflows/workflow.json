@@ -1,0 +1,55 @@
+{
+  "name": "youtube-ai-content-pipeline",
+  "description": "End-to-end YouTube pipeline: Planning -> Scripting -> Prompting -> Gemini Web Video Gen (BrowserOS Neo) -> FFmpeg Stitch -> YouTube Studio Draft Upload",
+  "entry": "run_yt_pipeline.py",
+  "args": {
+    "type": "object",
+    "properties": {
+      "project": {
+        "type": "string",
+        "enum": ["01-flagship-ip-channel", "02-bounty-promo-channel"],
+        "default": "01-flagship-ip-channel",
+        "description": "Target project folder"
+      },
+      "episode_slug": {
+        "type": "string",
+        "default": "ep-01-test",
+        "description": "Folder slug under episodes/ or campaigns/"
+      },
+      "topic": {
+        "type": "string",
+        "default": "The 3mm Titanium Mistake That Almost Sunk a $2B Submarine",
+        "description": "Video topic or campaign brief summary"
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": ["16:9", "9:16"],
+        "default": "16:9",
+        "description": "Landscape (16:9) for flagship or Portrait (9:16) for Shorts/bounty"
+      },
+      "shots_count": {
+        "type": "integer",
+        "default": 4,
+        "minimum": 1,
+        "maximum": 20,
+        "description": "Number of Gemini video scenes to generate and stitch"
+      },
+      "account_email": {
+        "type": "string",
+        "default": "konarkofficial@gmail.com",
+        "description": "Expected Google account email (konarkofficial@gmail.com for Project 01, konarksesto@gmail.com for Project 02)"
+      },
+      "paid_promotion": {
+        "type": "boolean",
+        "default": false,
+        "description": "Toggle Paid Promotion checkbox in YouTube Studio"
+      },
+      "execute_browser": {
+        "type": "boolean",
+        "default": true,
+        "description": "Set false for dry-run (Planning + Scripting + Prompting only)"
+      }
+    },
+    "required": ["project", "episode_slug", "topic"]
+  }
+}

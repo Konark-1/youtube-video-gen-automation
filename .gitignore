@@ -1,0 +1,22 @@
+# Media & Render Artifacts (keep repo lightweight)
+*.mp4
+*.mov
+*.webm
+*.wav
+*.mp3
+*.png
+*.jpg
+*.jpeg
+*.webp
+
+# Episode working directories & caches
+01-flagship-ip-channel/episodes/*/audio/
+01-flagship-ip-channel/episodes/*/stills/
+01-flagship-ip-channel/episodes/*/out_A/
+01-flagship-ip-channel/episodes/*/out_B/
+01-flagship-ip-channel/episodes/*/clips/
+01-flagship-ip-channel/episodes/*/final/
+.cache/
+__pycache__/
+*.pyc
+node_modules/
