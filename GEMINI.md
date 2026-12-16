@@ -8,9 +8,9 @@
    - **Flagship (`01-flagship-ip-channel`):** **Forensic Anime Science & Systems** (`9:45–10:30` `16:9` + `2–3×` `9:16` Shorts/week). Country = `India`, Language = `English (United States)`.
    - **Cashflow (`02-bounty-promo-channel`):** Clipping/bounty channel on Account 2.
 2. **Accounts & Compute Budget ($0 Paid Video API):**
-   - `colabA`: `konarkofficial@gmail.com` (100 Colab Pro units/mo)
-   - `colabB`: `konarksesto@gmail.com` (100 Colab Pro units/mo)
-   - **Local:** Windows laptop with **6 GB RTX 4050** (~5.0 GB usable VRAM).
+   - `colabA`: `konarkofficial@gmail.com` (**Jio Google AI Pro** — includes **0 Colab Pro compute units**; Free-Tier **T4 15 GB** only unless standalone Colab Pro is purchased)
+   - `colabB`: `konarksesto@gmail.com` (**Free-Tier T4 15 GB** unless standalone Colab Pro is purchased)
+   - **Local:** Windows laptop with **6 GB RTX 4050** (~5.0 GB usable VRAM) — primary engine for `DreamShaper-8` stills, `Kokoro-82M`/`Qwen3-TTS` audio, `faster-whisper`, and true 24fps `engine.js` animations.
 3. **Locked AI Model Stack (Do Not Substitute Without Asking):**
    - **Stills (Colab T4, 15 GB):** `black-forest-labs/FLUX.1-schnell` (4 steps, QA-approved before L4 runs).
    - **Hero Video (2× Colab L4, 24 GB, sharded 50/50):** 1 unified model `Lightricks/LTX-Video-0.9.5` (silent I2V from approved Flux stills, `1280x704` → crop/scale `1920x1080` `24fps` CFR `bt709`).
