@@ -74,4 +74,30 @@
     const n = Math.floor((t - t0) * cps);
     return str.slice(0, clamp(n, 0, str.length));
   };
+
+  // ---------- Video-as-Code Upgrades (Spring Physics, Camera Rig, Blink) ----------
+  window.spring = function (t, t0, stiffness, damping) {
+    const dt = t - (t0 || 0);
+    if (dt <= 0) return 0;
+    const w0 = Math.sqrt(stiffness || 180);
+    const zeta = (damping || 16) / (2 * w0);
+    if (zeta < 1) {
+      const wd = w0 * Math.sqrt(1 - zeta * zeta);
+      return 1 - Math.exp(-zeta * w0 * dt) * (Math.cos(wd * dt) + (zeta * w0 / wd) * Math.sin(wd * dt));
+    }
+    return 1 - Math.exp(-w0 * dt) * (1 + w0 * dt);
+  };
+
+  window.cam = function (t, dur, zoomFrom, zoomTo, panX, panY) {
+    const p = easeInOutSine(clamp(t / Math.max(0.01, dur), 0, 1));
+    const s = lerp(zoomFrom || 1.0, zoomTo || 1.08, p);
+    const x = lerp(0, panX || 0, p);
+    const y = lerp(0, panY || 0, p);
+    return `scale(${s.toFixed(4)}) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+  };
+
+  window.blinkScaleY = function (t, period) {
+    const mod = t % (period || 3.8);
+    return (mod > 3.65 && mod < 3.78) ? 0.12 : 1.0;
+  };
 })();
