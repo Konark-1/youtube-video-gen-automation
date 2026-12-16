@@ -90,3 +90,10 @@
 * **First-60s Yellow-Icon Filter:** Zero edgy slang, violent frames, or sensitive keywords in the first 60s, title, or thumbnail.
 * **Nov 16, 2026 YouTube Data API v3 Rule:** Always explicitly set `paidProductPlacementDetails.hasPaidProductPlacement` and `status.containsSyntheticMedia`.
 * **46-Day Feb 1, 2027 YPP Window:** Prioritizing fast Ep 01–04 shipping before Feb 1, 2027 targets the `4,000`-hour threshold before it doubles to `8,000` hours.
+
+---
+
+## 7. Quality-First Invariant (Never Sacrifice Quality for Speed/VRAM)
+
+* **Audio & TTS:** Prefer **`Q8_0` / `FP16`** over aggressive `Q4_K` quantization (`Qwen3-TTS 1.7B Q8_0` or `Chatterbox FP16` / `Chatterbox-Turbo FP16` with sentence-level CPU offload on 6 GB RTX 4050, or `BF16` on Colab L4). Use `faster-whisper` `medium.en` (`int8`/`float16`) rather than `small.en` when precision matters.
+* **Video & Encoding:** Never drop below `crf 16` (`-preset slow` for final master), `1920x1080` Lanczos upscale, `24fps` CFR `bt709`, or `Wan 2.2 TI2V-5B` / `LTX-2.3` hero quality on Colab L4 (`24 GB` VRAM).

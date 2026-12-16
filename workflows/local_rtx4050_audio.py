@@ -36,11 +36,22 @@ def format_srt_time(sec: float) -> str:
 
 def run_align(audio_path: Path, out_dir: Path, model_size: str = "small.en") -> None:
     """Run Faster-Whisper word-level alignment and export alignment.json + captions.srt."""
+    import numpy as np
+    import soundfile as sf
     from faster_whisper import WhisperModel
 
     out_dir.mkdir(parents=True, exist_ok=True)
+    audio_data, sr = sf.read(str(audio_path), dtype="float32")
+    if audio_data.ndim > 1:
+        audio_data = audio_data.mean(axis=1)
+    if sr != 16000:
+        import torch
+        import torchaudio
+        t = torch.from_numpy(audio_data).unsqueeze(0)
+        audio_data = torchaudio.functional.resample(t, sr, 16000).squeeze(0).numpy().astype(np.float32)
+
     model = WhisperModel(model_size, device="cuda", compute_type="int8")
-    segments, _info = model.transcribe(str(audio_path), word_timestamps=True)
+    segments, _info = model.transcribe(audio_data, word_timestamps=True)
 
     words = []
     srt_lines = []

@@ -14,7 +14,7 @@
 3. **Locked AI Model Stack (Do Not Substitute Without Asking):**
    - **Stills (Colab T4, 15 GB):** `black-forest-labs/FLUX.1-schnell` (4 steps, QA-approved before L4 runs).
    - **Hero Video (2× Colab L4, 24 GB, sharded 50/50):** 1 unified model `Lightricks/LTX-Video-0.9.5` (silent I2V from approved Flux stills, `1280x704` → crop/scale `1920x1080` `24fps` CFR `bt709`).
-   - **Local Audio (RTX 4050, sequential stages):** Real **Human VO** (single narrator) → `faster-whisper` (`small.en`/`medium.en`, `int8`) → `cvssp/audioldm2` (`fp16`, low/mid foley only) + 48 kHz CC0 SFX.
+   - **Local Audio (RTX 4050, sequential stages):** **Quality-First (prefer `Q8_0`/`FP16` over `Q4_K`, `medium.en` over `small.en`)** — `Kokoro-82M` / `Qwen3-TTS 1.7B (Q8_0)` / `Chatterbox (FP16)` → `faster-whisper` (`medium.en`) → `cvssp/audioldm2` (`fp16`, low/mid foley only) + 48 kHz CC0 SFX.
    - **BANNED Models:** `MMAudio` (`CC-BY-NC-4.0` non-commercial), `Kokoro` / preset TTS (YPP Inauthentic Content risk), raw copyrighted anime clips/manga scans (DMCA risk).
 4. **Strict Audio-First Execution Order:**
    1. Script + Human VO (`audio/`) → 2. `local_rtx4050_audio.py trim` → `align` → 3. `shard_and_merge.py shard` → 4. T4 Flux stills (`stills/`) + `zero-render/` → 5. Dual L4 `colab_l4_hero_gen.py` (`out_A/`, `out_B/`) → 6. `shard_and_merge.py merge` → `stitch_video.py` (`-14 LUFS`).
