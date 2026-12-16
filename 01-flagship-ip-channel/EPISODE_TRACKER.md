@@ -12,7 +12,7 @@
 
 | Ep | Folder | Topic / Title | Status | VO + Whisper | Stills (T4) | L4 Shards (`A`/`B`) | Merged & Stitched | Published |
 | :-: | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| 01 | `episodes/ep-01` | *TBD* | Planned | ☐ | ☐ | ☐ | ☐ | ☐ |
+| 01 | `episodes/ep-01` | Why Real ODM Gear Fails in 0.2 Seconds | Pilot 30s | ☐ | ☐ | ☐ | ☐ | ☐ |
 | 02 | `episodes/ep-02` | *TBD* | Planned | ☐ | ☐ | ☐ | ☐ | ☐ |
 | 03 | `episodes/ep-03` | *TBD* | Planned | ☐ | ☐ | ☐ | ☐ | ☐ |
 | 04 | `episodes/ep-04` | *TBD* | Planned | ☐ | ☐ | ☐ | ☐ | ☐ |

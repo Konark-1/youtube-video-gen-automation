@@ -84,6 +84,9 @@ def cmd_shard(prompts_path: Path, manifest_path: Path) -> None:
                 "worst quality, inconsistent motion, blurry, jittery, distorted, watermark, text",
             ),
             "source_still": normalize_posix_relpath(shot.get("source_still")),
+            "sfx_path": normalize_posix_relpath(shot.get("sfx_path")),
+            "peak_offset_ms": shot.get("peak_offset_ms"),
+            "audio_path": normalize_posix_relpath(shot.get("audio_path")),
         })
 
     manifest = {"total_shots": len(manifest_shots), "hero_shots": hero_idx, "shots": manifest_shots}

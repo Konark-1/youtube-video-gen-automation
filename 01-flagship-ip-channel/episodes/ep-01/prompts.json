@@ -1,0 +1,76 @@
+[
+  {
+    "shot_id": "shot_001",
+    "type": "still",
+    "duration_sec": 3.0,
+    "seed": 4201,
+    "width": 1920,
+    "height": 1080,
+    "source_still": "stills/shot_001.png",
+    "narration_line": "Real ODM gear blacks you out in 0.2 seconds.",
+    "prompt": "Frame-1 Thumbnail Echo: High-contrast anime-engineering cutaway still of an ODM harness silhouette mid-swing against a dark slate sky, glowing amber vector tension lines at the hip, bold crisp focal framing, zero text overlays.",
+    "negative_prompt": "worst quality, blurry, watermark, text, deformed anatomy, low contrast"
+  },
+  {
+    "shot_id": "shot_002",
+    "type": "hero_video",
+    "duration_sec": 5.5,
+    "seed": 4202,
+    "width": 1280,
+    "height": 704,
+    "source_still": "stills/shot_001.png",
+    "narration_line": "In the anime, scouts whip around stone spires at ninety-nine miles per hour.",
+    "prompt": "24fps cinematic realism, tracking camera following an armored scout silhouette whipping around a towering weathered stone spire at 99 MPH, twin steel cables taut, pressurized steam bursts from hip nozzles, dramatic motion blur on city rooftops below, no real human faces.",
+    "negative_prompt": "worst quality, inconsistent motion, blurry, jittery, distorted, watermark, text"
+  },
+  {
+    "shot_id": "shot_003",
+    "type": "zero_render",
+    "duration_sec": 5.5,
+    "seed": 4203,
+    "width": 1920,
+    "height": 1080,
+    "source_still": null,
+    "narration_line": "Two hip winches, compressed gas canisters, and steel cables supposedly bend your flight path.",
+    "prompt": "Dark-slate blueprint schematic (#070B12) with crisp cyan and amber technical callouts: Hip Winches, Gas Canisters, and curved Vector Arc trajectory lines animating cleanly across a 16:9 engineering grid.",
+    "negative_prompt": "worst quality, blurry, clutter, photorealistic background"
+  },
+  {
+    "shot_id": "shot_004",
+    "type": "still",
+    "duration_sec": 6.0,
+    "seed": 4204,
+    "width": 1920,
+    "height": 1080,
+    "source_still": "stills/shot_004.png",
+    "narration_line": "But here's the catch: pull that tight of a turn, and you black out instantly.",
+    "prompt": "Amber and crimson medical telemetry warning still: human scout silhouette under extreme radial G-load, blood-drain gradient toward the feet, crisp HUD badge reading 'G-LOC: 0.2s' and subtle re-hook visual tension.",
+    "negative_prompt": "worst quality, blurry, watermark, distorted silhouette"
+  },
+  {
+    "shot_id": "shot_005",
+    "type": "vector_meme",
+    "duration_sec": 2.0,
+    "seed": 4205,
+    "width": 1920,
+    "height": 1080,
+    "source_still": null,
+    "sfx_path": "audio/sfx_bonk.wav",
+    "peak_offset_ms": 450,
+    "narration_line": "Newton's first law wins.",
+    "prompt": "Deadpan 2D vector stick-figure scout wearing tiny hip boxes rolling fast in an office chair straight into a solid concrete wall labeled 'NEWTON'S 1ST LAW', instant comedic stop on impact.",
+    "negative_prompt": "3D render, photorealistic, blurry, complex shading"
+  },
+  {
+    "shot_id": "shot_006",
+    "type": "zero_render",
+    "duration_sec": 8.0,
+    "seed": 4206,
+    "width": 1920,
+    "height": 1080,
+    "source_still": null,
+    "narration_line": "We ran the numbers on launch tension, forty-G turns, hip torque, and cryo gas, and every single subsystem fails.",
+    "prompt": "4-quadrant forensic HUD grid on dark slate: '01 LAUNCH', '02 40G TURN', '03 HIP TORQUE', '04 CRYO GAS', each quadrant illuminating sequentially with red failure status bars and crisp telemetry readouts.",
+    "negative_prompt": "worst quality, blurry, overlapping text, low contrast"
+  }
+]
