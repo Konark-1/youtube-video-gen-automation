@@ -77,3 +77,16 @@
 * [colab_l4_hero_gen.py](file:///C:/Users/Konark%20Parihar/Desktop/YT/workflows/colab_l4_hero_gen.py) — Seeded, resumable silent `LTX-Video` I2V/T2V runner
 * [stitch_video.py](file:///C:/Users/Konark%20Parihar/Desktop/YT/workflows/stitch_video.py) — Final FFmpeg assembly & `-14 LUFS` mastering
 * [system.css](file:///C:/Users/Konark%20Parihar/Desktop/YT/01-flagship-ip-channel/_templates/zero-render/system.css) — `zero-render` design tokens & `.yt-safe-zone`
+
+
+---
+
+## 6. Critical Additions from AI Studio Audit (`1dZ6HkvTcNFeDvRoxZHSZMGeruWWV9c1E`)
+
+* **Elastic Runtime (`8:30–13:30`):** Never pad a 6-minute topic to 10:00; let high-value scripts breathe between `8:30` and `13:30` (`9:45–10:30` target).
+* **Ad-Safe Retention Hinges (May 2025 Mid-Roll Rule):** Preserve **`0.8–1.1s` clean silence** + full-screen Chapter Title HUD wipes at `~2:30`, `~5:45`, and `~8:30` so YouTube fills manual + auto mid-roll ads (do **not** let `trim` crush chapter-hinge pauses).
+* **Visual Reset Every 45–75s:** Rotate between 4 modes (Full-bleed B-roll + kinetic highlight, Split-screen HUD card, Annotated diagram/zoom, Short vector meme `1.0–2.0s`).
+* **Shorts Cannibalization Rule:** Always **uncheck "Publish to subscriptions feed and notify subscribers"** on `9:16` funnel Shorts.
+* **First-60s Yellow-Icon Filter:** Zero edgy slang, violent frames, or sensitive keywords in the first 60s, title, or thumbnail.
+* **Nov 16, 2026 YouTube Data API v3 Rule:** Always explicitly set `paidProductPlacementDetails.hasPaidProductPlacement` and `status.containsSyntheticMedia`.
+* **46-Day Feb 1, 2027 YPP Window:** Prioritizing fast Ep 01–04 shipping before Feb 1, 2027 targets the `4,000`-hour threshold before it doubles to `8,000` hours.
