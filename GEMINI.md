@@ -11,10 +11,11 @@
    - `colabA`: `konarkofficial@gmail.com` (**Jio Google AI Pro** — includes **0 Colab Pro compute units**; Free-Tier **T4 15 GB** only unless standalone Colab Pro is purchased)
    - `colabB`: `konarksesto@gmail.com` (**Free-Tier T4 15 GB** unless standalone Colab Pro is purchased)
    - **Local:** Windows laptop with **6 GB RTX 4050** (~5.0 GB usable VRAM) — primary engine for `DreamShaper-8` stills, `Kokoro-82M`/`Qwen3-TTS` audio, `faster-whisper`, and true 24fps `engine.js` animations.
-3. **Locked AI Model Stack (Do Not Substitute Without Asking):**
-   - **Stills (Colab T4, 15 GB):** `black-forest-labs/FLUX.1-schnell` (4 steps, QA-approved before L4 runs).
-   - **Hero Video (2× Colab L4, 24 GB, sharded 50/50):** 1 unified model `Lightricks/LTX-Video-0.9.5` (silent I2V from approved Flux stills, `1280x704` → crop/scale `1920x1080` `24fps` CFR `bt709`).
-   - **Local Audio (RTX 4050, sequential stages):** **Quality-First (prefer `Q8_0`/`FP16` over `Q4_K`, `medium.en` over `small.en`)** — `Kokoro-82M` / `Qwen3-TTS 1.7B (Q8_0)` / `Chatterbox (FP16)` → `faster-whisper` (`medium.en`) → `cvssp/audioldm2` (`fp16`, low/mid foley only) + 48 kHz CC0 SFX.
-   - **BANNED Models:** `MMAudio` (`CC-BY-NC-4.0` non-commercial), `Kokoro` / preset TTS (YPP Inauthentic Content risk), raw copyrighted anime clips/manga scans (DMCA risk).
+3. **Locked AI Model Stack (Improvised `$0` Quality-First Stack):**
+   - **Hero Video (`2×` Jio Gemini Pro Web/Flow Veo):** `6–10` free Veo clips/day across both IDs + `2,000` monthly Flow credits (`labs.google/flow`) for 8s–10s frontier video clips.
+   - **Motion Graphics & Math (`60fps` Local):** `Manim CE` (`1080p60` full scenes for Applied Engineering, or `config.transparent = True` alpha HUDs overlaid on Veo/Parallax for Anime-Science).
+   - **Stills & 2.5D Parallax (Local RTX 4050):** `Lykon/dreamshaper-8` (`FP16`, `1344×768` / `960×544` + FG/BG parallax split; **never** static PPT slides or blurry `640×360` AnimateDiff).
+   - **Frontier Audio (Colab T4 `15 GB` FP16 Primary / Local RTX 4050 Fallback):** `Chatterbox 500M` (`FP16` with `exaggeration` control) or `Qwen3-TTS 1.7B` (`FP16`/`Q8_0`) + `faster-whisper large-v3` (`float16`) on Colab T4 (`workflows/colab_t4_audio_gen.py`), with local `Kokoro-82M` as fast offline fallback.
+   - **BANNED Models:** `MMAudio` (`CC-BY-NC-4.0` non-commercial), `640×360` SD 1.5 `AnimateDiff` upscaled to 1080p, raw copyrighted anime clips/manga scans (DMCA risk).
 4. **Strict Audio-First Execution Order:**
    1. Script + Human VO (`audio/`) → 2. `local_rtx4050_audio.py trim` → `align` → 3. `shard_and_merge.py shard` → 4. T4 Flux stills (`stills/`) + `zero-render/` → 5. Dual L4 `colab_l4_hero_gen.py` (`out_A/`, `out_B/`) → 6. `shard_and_merge.py merge` → `stitch_video.py` (`-14 LUFS`).

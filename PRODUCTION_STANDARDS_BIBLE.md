@@ -97,3 +97,11 @@
 
 * **Audio & TTS:** Prefer **`Q8_0` / `FP16`** over aggressive `Q4_K` quantization (`Qwen3-TTS 1.7B Q8_0` or `Chatterbox FP16` / `Chatterbox-Turbo FP16` with sentence-level CPU offload on 6 GB RTX 4050, or `BF16` on Colab L4). Use `faster-whisper` `medium.en` (`int8`/`float16`) rather than `small.en` when precision matters.
 * **Video & Encoding:** Never drop below `crf 16` (`-preset slow` for final master), `1920x1080` Lanczos upscale, `24fps` CFR `bt709`, or `Wan 2.2 TI2V-5B` / `LTX-2.3` hero quality on Colab L4 (`24 GB` VRAM).
+
+---
+
+## 8. Improvised `$0` Quality Stack (2× Veo/Flow + Manim + Colab T4 FP16 Audio)
+
+* **Hero Video (`$0`):** `2×` Jio Google AI Pro IDs (`6–10` Veo clips/day on `gemini.google.com` + `2,000` monthly Flow credits on `labs.google/flow`).
+* **Procedural Motion (`$0`):** `Manim CE` (`1080p60` full scenes for Applied Engineering, or `config.transparent = True` alpha HUD overlays on Veo/Parallax for Anime-Science).
+* **Frontier Audio on Colab T4 (`15 GB` VRAM, `$0`):** Run **`workflows/colab_t4_audio_gen.py`** (`Chatterbox 500M FP16` / `Qwen3-TTS 1.7B FP16` + `faster-whisper large-v3 float16`) on Free Colab T4 so audio runs at full precision with zero 6 GB VRAM compromises.
