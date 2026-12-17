@@ -19,3 +19,10 @@
    - **BANNED Models:** `MMAudio` (`CC-BY-NC-4.0` non-commercial), `640×360` SD 1.5 `AnimateDiff` upscaled to 1080p, raw copyrighted anime clips/manga scans (DMCA risk).
 4. **Strict Audio-First Execution Order:**
    1. Script + Human VO (`audio/`) → 2. `local_rtx4050_audio.py trim` → `align` → 3. `shard_and_merge.py shard` → 4. T4 Flux stills (`stills/`) + `zero-render/` → 5. Dual L4 `colab_l4_hero_gen.py` (`out_A/`, `out_B/`) → 6. `shard_and_merge.py merge` → `stitch_video.py` (`-14 LUFS`).
+5. **Locked Cinema, Anti-PPT & Zero-Regression Rules (`PRODUCTION_STANDARDS_BIBLE.md` §8 + `pre_flight_qa.py`):**
+   - **Zero freezes / zero looped AI clips:** `shot_dur <= clip_dur * 1.15`, no `tpad` on live video, no `tblend` ghosting.
+   - **Strict `L -> R` motion** + **Veo watermark removal** (`delogo` before any `hflip`).
+   - **100% Full-Bleed `1920x1080` Cinema Stage:** Borderless transparent Manim spatial callouts + `176x176` circular techwear avatar at `(72, 792)` + `1:1` phrase-matched captions (`MarginV=95`).
+   - **Anti-PPT `<= 6.2s` Cap:** Never hold a plain Manim/slide screen (`viewport=None`, non-chapter) longer than `6.2s`; cut to a dedicated visual reference (`L -> R` video/montage/Ken Burns image) for every named person/object (e.g., John Stapp, Hoover Dam, Gojo).
+   - **TTS & Hook:** Spell out spoken units (`"miles per hour"`, never `"mph"`), and open hooks with an unnamed human (`"Imagine someone..."`) before revealing the anime character.
+   - **Content-ID & YPP:** `<= 3.5s` per anime sub-cut, `<= 35%` total anime motion, `100%` muted anime audio (`-an`), zero gore `<30s`.
