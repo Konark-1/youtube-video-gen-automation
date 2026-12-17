@@ -1,15 +1,13 @@
 #!/usr/bin/env python3
 """
 Transformative Picture-in-Picture (PiP) & Freeze-Frame Vector Annotator.
-Takes any 2.5-4.5s cropped anime/reference clip:
-  1. Strips 100% of original audio (-an) to prevent OST/dialogue Content ID matches
-  2. Frames it inside a 62% 1080p obsidian HUD analysis viewport (never raw full-screen)
-  3. Optionally freezes the final frame with a red/amber vector callout overlay
+Uses shared BRAND tokens (Bahnschrift, #0B0F17 canvas, #131A26 surface, #38BDF8/#F59E0B/#EF4444).
 """
 
 import argparse
 import subprocess
 from pathlib import Path
+from brand_tokens import BRAND
 
 
 def build_pip_clip(
@@ -21,18 +19,18 @@ def build_pip_clip(
     callout: str = "r = 5.0m -> 40.2 Gs",
 ) -> None:
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
-    # 1200x675 PiP viewport centered-left on 1920x1080 #070B12 canvas + freeze-frame tail
+    font = BRAND["font_file_win"]
     vf = (
         f"[0:v]trim=0:{clip_sec:.3f},setpts=PTS-STARTPTS,"
-        "scale=1200:675:flags=lanczos,"
-        "drawbox=x=0:y=0:w=1200:h=675:color=#00E5FF@0.85:t=4,"
+        "scale=1180:664:flags=lanczos,"
+        f"drawbox=x=0:y=0:w=1180:h=664:color={BRAND['accent']}@0.85:t=3,"
         f"tpad=stop_mode=clone:stop_duration={freeze_sec:.3f}[pip];"
-        f"color=c=#070B12:s=1920x1080:r=24:d={clip_sec + freeze_sec:.3f}[bg];"
-        "[bg][pip]overlay=x=110:y=160[comp];"
-        "[comp]drawbox=x=1350:y=160:w=460:h=160:color=#070B12@0.9:t=fill,"
-        "drawbox=x=1350:y=160:w=460:h=160:color=#FF9E00@0.9:t=3,"
-        f"drawtext=fontfile='C\\:/Windows/Fonts/consolab.ttf':text='{label}':x=1375:y=195:fontsize=20:fontcolor=#00E5FF,"
-        f"drawtext=fontfile='C\\:/Windows/Fonts/consolab.ttf':text='{callout}':x=1375:y=245:fontsize=28:fontcolor=#FF2A4B,"
+        f"color=c={BRAND['bg_canvas']}:s=1920x1080:r=24:d={clip_sec + freeze_sec:.3f}[bg];"
+        "[bg][pip]overlay=x=96:y=208[comp];"
+        f"[comp]drawbox=x=1316:y=208:w=508:h=168:color={BRAND['surface']}@0.95:t=fill,"
+        f"drawbox=x=1316:y=208:w=508:h=168:color={BRAND['border']}@1.0:t=2,"
+        f"drawtext=fontfile='{font}':text='{label}':x=1344:y=244:fontsize=22:fontcolor={BRAND['accent']},"
+        f"drawtext=fontfile='{font}':text='{callout}':x=1344:y=298:fontsize=34:fontcolor={BRAND['danger']},"
         "zscale=matrixin=bt709:matrix=bt709:rangein=pc:range=tv,"
         "setsar=1,setdar=16/9,fps=24,format=yuv420p[vout]"
     )
@@ -46,7 +44,7 @@ def build_pip_clip(
         ],
         check=True,
     )
-    print(f"[PIP] Built transformative PiP + freeze-frame clip -> {out_mp4}")
+    print(f"[PIP] Built unified PiP + freeze-frame clip -> {out_mp4}")
 
 
 if __name__ == "__main__":
