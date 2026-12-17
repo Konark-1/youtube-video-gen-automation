@@ -112,8 +112,11 @@ def build_audio_tracks(shots: list[dict], vo_wav: Path, bed_wav: Path) -> tuple[
         shot_audio_parts: list[np.ndarray] = []
         phrases = shot["phrases"]
         for p_idx, (text, speed, sfx_name, cut_music) in enumerate(phrases):
-            chunks = [a for _, _, a in pipe(text, voice="am_adam", speed=speed)]
-            raw = trim_silence(np.concatenate(chunks), sr=SR_VO, pad_ms=25)
+            if text.strip():
+                chunks = [a for _, _, a in pipe(text, voice="am_adam", speed=speed)]
+                raw = trim_silence(np.concatenate(chunks), sr=SR_VO, pad_ms=25)
+            else:
+                raw = np.zeros(0, dtype=np.float32)
             gap_sec = 0.12 if p_idx < len(phrases) - 1 else shot.get("pad", 0.35)
             gap = np.zeros(int(round(gap_sec * SR_VO)), dtype=np.float32)
             seg_24k = np.concatenate([raw, gap])
@@ -177,7 +180,8 @@ def write_ass_captions(shots: list[dict], phrase_timings: dict[str, list[float]]
         durs = phrase_timings[shot["id"]]
         for (text, _, _, _), p_dur in zip(shot["phrases"], durs):
             clean = text.replace("...", "").strip()
-            lines.append(f"Dialogue: 0,{_ass_ts(t)},{_ass_ts(t + max(0.30, p_dur - 0.04))},Default,,0,0,0,,{clean}\n")
+            if clean:
+                lines.append(f"Dialogue: 0,{_ass_ts(t)},{_ass_ts(t + max(0.30, p_dur - 0.04))},Default,,0,0,0,,{clean}\n")
             t += p_dur
     out_ass.write_text("".join(lines), encoding="utf-8")
 

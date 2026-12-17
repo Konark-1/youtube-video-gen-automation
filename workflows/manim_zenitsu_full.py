@@ -193,3 +193,122 @@ class GojoInfinityTeaser(Scene):
 
         self.wait(3.5)
         assert_in_safe_zone(self)
+
+
+class ThermalPlasmaProof(Scene):
+    """Aerodynamic stagnation heating & Mach-1 skin flash-burn physics."""
+    def construct(self):
+        self.camera.background_color = BRAND["bg_canvas"]
+        font = BRAND["font_name"]
+        hdr = Text("AERODYNAMIC HEATING: MACH 1 COMPRESSION", font=font, font_size=32, color=BRAND["danger"], weight=BOLD).to_edge(UP, buff=0.5)
+        fit_in_safe_zone(hdr)
+        self.play(Write(hdr), run_time=0.7)
+
+        eq = Text("P_stag = 0.5 · ρ · v² = 0.5 × 1.225 × 343² = 72.1 kPa", font=font, font_size=26, color=BRAND["text_primary"], weight=BOLD).shift(UP * 1.7)
+        fit_in_safe_zone(eq)
+        self.play(Write(eq), run_time=1.0)
+
+        t_val = ValueTracker(300.0)
+        readout = always_redraw(lambda: Text(
+            f"STAGNATION TEMP: {t_val.get_value():.0f} K ({t_val.get_value() - 273.15:.0f} °C)",
+            font=font, font_size=36, weight=BOLD,
+            color=BRAND["danger"] if t_val.get_value() > 330 else BRAND["accent"],
+        ).shift(UP * 0.25))
+        self.add(readout)
+        self.play(t_val.animate.set_value(360.0), run_time=2.5, rate_func=smooth)
+
+        note = Text("AT MACH 3+ (SIXFOLD), SKIN EXCEEDS 1,000 °C — INSTANT CHAR", font=font, font_size=24, color=BRAND["warning"], weight=BOLD).shift(DOWN * 1.5)
+        fit_in_safe_zone(note)
+        self.play(FadeIn(note, shift=UP * 0.12), run_time=0.8)
+        self.wait(6.0)
+        assert_in_safe_zone(self)
+
+
+class SonicBoomOverpressureProof(Scene):
+    """Mach cone geometry + indoor tatami-room blast wave."""
+    def construct(self):
+        self.camera.background_color = BRAND["bg_canvas"]
+        font = BRAND["font_name"]
+        hdr = Text("SONIC BOOM IN A WOODEN ROOM", font=font, font_size=32, color=BRAND["accent"], weight=BOLD).to_edge(UP, buff=0.5)
+        fit_in_safe_zone(hdr)
+        self.play(Write(hdr), run_time=0.7)
+
+        cone_top = Line([-4.5, 0, 0], [3.5, 2.2, 0], color=BRAND["warning"], stroke_width=4)
+        cone_bot = Line([-4.5, 0, 0], [3.5, -2.2, 0], color=BRAND["warning"], stroke_width=4)
+        dot = Dot([-4.5, 0, 0], radius=0.14, color=BRAND["accent"])
+        lbl = Text("MACH CONE: sin(α) = 1 / M = 90° AT MACH 1", font=font, font_size=24, color=BRAND["text_primary"], weight=BOLD).shift(UP * 2.1)
+        fit_in_safe_zone(lbl)
+        self.play(FadeIn(dot), Create(cone_top), Create(cone_bot), Write(lbl), run_time=1.3)
+
+        blast = Text("OVERPRESSURE: >100 kPa  |  EARDRUMS & WALLS SHATTERED", font=font, font_size=26, color=BRAND["danger"], weight=BOLD).shift(DOWN * 2.3)
+        fit_in_safe_zone(blast)
+        self.play(FadeIn(blast, scale=1.06), run_time=0.8)
+        self.wait(7.0)
+        assert_in_safe_zone(self)
+
+
+class NerveImpulseLatencyProof(Scene):
+    """0.583 ms stroke vs 200 ms human reaction time — why autopilot is mandatory."""
+    def construct(self):
+        self.camera.background_color = BRAND["bg_canvas"]
+        font = BRAND["font_name"]
+        hdr = Text("WHY HE HAS TO BE ASLEEP: NERVE LATENCY", font=font, font_size=30, color=BRAND["accent"], weight=BOLD).to_edge(UP, buff=0.5)
+        fit_in_safe_zone(hdr)
+        self.play(Write(hdr), run_time=0.7)
+
+        r1 = Text("HUMAN VISUAL REACTION TIME:   200.0 ms", font=font, font_size=28, color=BRAND["warning"], weight=BOLD).shift(UP * 1.1)
+        r2 = Text("THUNDERCLAP LAUNCH STROKE:      0.583 ms", font=font, font_size=28, color=BRAND["danger"], weight=BOLD).shift(UP * 0.1)
+        r3 = Text("RATIO:  343× FASTER THAN CONSCIOUS THOUGHT", font=font, font_size=26, color="#22C55E", weight=BOLD).shift(DOWN * 1.2)
+        for r in (r1, r2, r3):
+            fit_in_safe_zone(r)
+        self.play(FadeIn(r1), run_time=0.8)
+        self.play(FadeIn(r2), run_time=0.8)
+        self.play(Write(r3), run_time=1.0)
+        self.wait(7.0)
+        assert_in_safe_zone(self)
+
+
+class EnergyPowerBudgetProof(Scene):
+    """3.53 MJ kinetic energy in 0.583 ms = 6.05 GW peak power (3x Hoover Dam)."""
+    def construct(self):
+        self.camera.background_color = BRAND["bg_canvas"]
+        font = BRAND["font_name"]
+        hdr = Text("ENERGY & POWER AUDIT: 6.05 GIGAWATTS", font=font, font_size=32, color=BRAND["warning"], weight=BOLD).to_edge(UP, buff=0.5)
+        fit_in_safe_zone(hdr)
+        self.play(Write(hdr), run_time=0.7)
+
+        e1 = Text("E = 0.5 · m · v² = 0.5 × 60 × 343² = 3.53 MJ", font=font, font_size=28, color=BRAND["text_primary"], weight=BOLD).shift(UP * 1.4)
+        e2 = Text("P = E / t = 3.53 MJ / 0.000583 s = 6.05 GW", font=font, font_size=30, color=BRAND["danger"], weight=BOLD).shift(UP * 0.3)
+        e3 = Text("EQUIVALENT TO 3× HOOVER DAMS IN TWO CALVES", font=font, font_size=26, color=BRAND["accent"], weight=BOLD).shift(DOWN * 1.1)
+        for e in (e1, e2, e3):
+            fit_in_safe_zone(e)
+        self.play(Write(e1), run_time=1.0)
+        self.play(Write(e2), run_time=1.0)
+        self.play(FadeIn(e3, scale=1.05), run_time=0.8)
+        self.wait(7.0)
+        assert_in_safe_zone(self)
+
+
+def _render_chapter(scene: Scene, num: str, title: str) -> None:
+    scene.camera.background_color = BRAND["bg_canvas"]
+    font = BRAND["font_name"]
+    t1 = Text(num, font=font, font_size=22, color=BRAND["accent"], weight=BOLD).shift(UP * 0.5)
+    t2 = Text(title, font=font, font_size=36, color=BRAND["text_primary"], weight=BOLD).shift(DOWN * 0.25)
+    fit_in_safe_zone(t2)
+    scene.play(FadeIn(t1), Write(t2), run_time=0.55)
+    scene.wait(0.35)
+
+
+class Chapter1Wipe(Scene):
+    def construct(self):
+        _render_chapter(self, "CHAPTER 01", "THERMAL SHOCK & SONIC OVERPRESSURE")
+
+
+class Chapter2Wipe(Scene):
+    def construct(self):
+        _render_chapter(self, "CHAPTER 02", "THE 35-MEGANEWTON DETONATION")
+
+
+class Chapter3Wipe(Scene):
+    def construct(self):
+        _render_chapter(self, "CHAPTER 03", "ENGINEERING SURVIVAL AT MACH 1")

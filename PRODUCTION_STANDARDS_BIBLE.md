@@ -100,6 +100,21 @@
 
 ---
 
+## 8. Locked Cinema, Content-ID & Zero-Regression Invariants (Ep 01 Lessons)
+
+1. **Zero Video Freezes & Zero Looped AI Clips:** Never use `-stream_loop -1` or `tpad=stop_mode=clone` on live Veo/anime video clips. Enforced by `pre_flight_qa.py`: every live video shot must satisfy `shot_duration <= source_clip_duration` (or `<= 1.15x` max slow-mo, zero `tblend` ghosting).
+2. **Strict 1-Directional (`L -> R`) Motion Continuity:** All Veo and anime action shots must move Left-to-Right (`L -> R`). Trim out any `R -> L` segments or apply `hflip` (only after removing bottom-right watermarks and only on text-free shots).
+3. **Veo Watermark Removal (`delogo` + 5% Crop):** Always strip the bottom-right Gemini sparkle (`crop=iw*0.95:ih*0.95:0:0` + `delogo=x=1765:y=905:w=145:h=145`) before any `hflip`.
+4. **Full-Bleed `1920x1080` Cinema Layout (Zero Dashboard Boxes):**
+   - Primary stage is `100%` full-bleed `1920x1080` (no `36%` inset box or giant `600px` static sidebar).
+   - Replace dark HUD rectangles with **borderless drop-shadowed typography + animated vector pointer lines** anchored to the subject.
+   - Use a **circular `176x176` animated techwear avatar** at `(72, 792)` with cyan rim (no hard square sticker), shown selectively on commentary/hook/meme beats and hidden on full-screen Manim proofs.
+   - Burn **1:1 phrase-matched bottom-center captions** (`MarginV=95`, clearing the `80px` YouTube player bar).
+5. **Semantic Visual Lock & Content-ID Guard (`pre_flight_qa.py`):**
+   - Max `<= 3.5s` per continuous anime sub-cut, `<= 35%` total anime motion across runtime, `100%` muted anime audio (`-an`), zero gore in `t < 30s`, and `topic_tags ∩ visual_tags != ∅` (e.g., Gojo teaser uses `GojoInfinityTeaser`, never Zenitsu; crater impact uses relatable Demon Slayer tatami/floor footage, not generic lava).
+
+---
+
 ## 8. Improvised `$0` Quality Stack (2× Veo/Flow + Manim + Colab T4 FP16 Audio)
 
 * **Hero Video (`$0`):** `2×` Jio Google AI Pro IDs (`6–10` Veo clips/day on `gemini.google.com` + `2,000` monthly Flow credits on `labs.google/flow`).
