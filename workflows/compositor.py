@@ -44,9 +44,10 @@ def composite_shot(
         # Hide bottom-right Gemini sparkle cleanly with delogo
         bg_filters.append("delogo=x=1765:y=905:w=145:h=145:show=0")
         if dur_sec > src_dur and src_dur > 0.1:
-            factor = dur_sec / src_dur
+            factor = min(1.22, dur_sec / src_dur)
             bg_filters.append(f"setpts={factor:.6f}*PTS")
-            bg_filters.append("tblend=all_mode=average")
+            if dur_sec > src_dur * factor:
+                bg_filters.append("tpad=stop_mode=clone:stop_duration=10")
     else:
         if dur_sec > src_dur:
             bg_filters.append("tpad=stop_mode=clone:stop_duration=60")

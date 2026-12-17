@@ -76,10 +76,21 @@ class HookRailHUD(Scene):
         play_pill_synced(
             self, "s1_hook", "MYSTERY SUBJECT // MACH 1",
             [
-                ("0 -> 767 MPH", "SKIN FLASHES TO PLASMA", BRAND["danger"]),
-                ("0.10 m STROKE", "SHOES VAPORIZED", BRAND["warning"]),
-                ("PEAK G-LOAD", "59,964 Gs", BRAND["danger"]),
-                ("CNT NANOSUIT?", "STILL FATAL", BRAND["accent"]),
+                ("TARGET SPEED", "767 MPH (MACH 1)", BRAND["accent"]),
+                ("LAUNCH STROKE", "0.10 m (10 cm)", BRAND["warning"]),
+            ],
+            BRAND["accent"],
+        )
+
+
+class SkinBurnRailHUD(Scene):
+    def construct(self):
+        play_pill_synced(
+            self, "s1_skinburn", "THERMAL & G-LOAD AUDIT",
+            [
+                ("AIR COMPRESSION", "SKIN FLASHES TO PLASMA", BRAND["danger"]),
+                ("PEAK ACCELERATION", "59,964 Gs (BONE POWDER)", BRAND["danger"]),
+                ("CNT NANOSUIT?", "STILL FATAL", BRAND["warning"]),
             ],
             BRAND["danger"],
         )
