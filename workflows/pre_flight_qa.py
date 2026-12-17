@@ -46,9 +46,9 @@ def run_preflight(shots: list[dict], durations: list[float], max_anime_cut_sec: 
             assert not info["has_audio"], f"[QA FAIL] Anime clip has unstripped audio: {vp.name}"
             motion_sec = min(dur, float(shot.get("max_motion_sec", dur)))
             assert motion_sec <= max_anime_cut_sec, (
-                f"[QA FAIL] Anime cut '{shot['id']}' motion {motion_sec:.2f}s > {max_anime_cut_sec}s Content-ID cap"
+                f"[QA FAIL] Anime cut '{shot['id']}' sub-cut {motion_sec:.2f}s > {max_anime_cut_sec}s Content-ID cap"
             )
-            anime_motion_dur += motion_sec
+            anime_motion_dur += dur
 
         t_cursor += dur
 

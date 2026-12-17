@@ -42,8 +42,9 @@ def composite_shot(
     inputs = ["-loop", "1", "-t", f"{dur_sec:.3f}", "-i", str(canvas_png)]
     if is_image:
         inputs += ["-loop", "1", "-t", f"{dur_sec:.3f}", "-i", str(viewport_media)]
-    elif mode == "pip_rail" and max_motion_sec is not None:
-        inputs += ["-t", f"{max_motion_sec:.3f}", "-i", str(viewport_media)]
+    elif mode == "pip_rail":
+        # Continuous motion: loop AI video or pre-concatenated <=3.2s anime montage cleanly
+        inputs += ["-stream_loop", "-1", "-t", f"{dur_sec:.3f}", "-i", str(viewport_media)]
     else:
         inputs += ["-i", str(viewport_media)]
     if narrator_png.suffix.lower() == ".gif":
@@ -56,7 +57,7 @@ def composite_shot(
         vp_w, vp_h, vp_x, vp_y = 1152, 648, 64, 96
         av_x, av_y = 64, 776
         hud_x, hud_y, hud_w, hud_h = 1256, 96, 600, 920
-        vp_pad = "" if is_image else ",tpad=stop_mode=clone:stop_duration=60"
+        vp_pad = ""
         border = f"drawbox=x=0:y=0:w={vp_w}:h={vp_h}:color={BRAND['border']}@1.0:t=3,"
     else:
         vp_w, vp_h, vp_x, vp_y = 1520, 856, 200, 110
