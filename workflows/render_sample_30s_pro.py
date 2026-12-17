@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """
-Pro 30-Second Sample Renderer (Zero PPT Feel):
-- Word-by-word kinetic pop-in captions synced to alignment.json (no static sentence boxes)
-- Audio-RMS driven lip-sync + natural eye blinking on host avatar
-- Live animated HUD overlays (targeting reticle, 0->99 MPH speedometer, G-LOC pulse) over AI scenes
-- Animated vector meme crash + spring-physics 4-quadrant grid
+Pro 30-Second Sample Renderer (Real AnimateDiff AI Video + Anime Narrator + Kinetic Captions):
+- Uses real AI video clips (clips/shot_001_anim.mp4, shot_002_anim.mp4, shot_004_anim.mp4)
+  as live moving video backgrounds (not static slides!)
+- Uses real Anime/Donghua narrator character portraits (narrator_explaining.png / narrator_shocked.png)
+  animated with audio-RMS scale/bobbing + expression switching
+- Word-by-word kinetic pop-in captions synced to alignment.json
+- Live HUD overlays + animated vector meme crash
 - Outputs: 01-flagship-ip-channel/episodes/ep-01/final/sample_30s_v2.mp4
 """
 
@@ -18,6 +20,7 @@ from playwright.sync_api import sync_playwright
 EP_DIR = Path(__file__).resolve().parent.parent / "01-flagship-ip-channel" / "episodes" / "ep-01"
 CSS_PATH = Path(__file__).resolve().parent.parent / "01-flagship-ip-channel" / "_templates" / "zero-render" / "system.css"
 ENGINE_PATH = Path(__file__).resolve().parent.parent / "01-flagship-ip-channel" / "_templates" / "zero-render" / "engine.js"
+AVATAR_DIR = Path(__file__).resolve().parent.parent / "01-flagship-ip-channel" / "_templates" / "avatar"
 
 
 def compute_rms_envelope(wav_path: Path, total_frames: int, fps: int = 24) -> list[float]:
@@ -37,20 +40,37 @@ def compute_rms_envelope(wav_path: Path, total_frames: int, fps: int = 24) -> li
     return env
 
 
-def build_sample_html(shots: list[dict], words: list[dict], rms_env: list[float], stills_dir: Path) -> str:
+def extract_video_frames(mp4_path: Path, out_dir: Path) -> list[str]:
+    """Extract frames from AI video clip as URIs so Playwright can scrub frame-accurately."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    existing = sorted(out_dir.glob("f_*.jpg"))
+    if not existing:
+        subprocess.run(
+            ["ffmpeg", "-y", "-i", str(mp4_path), "-q:v", "2", str(out_dir / "f_%04d.jpg")],
+            check=True, capture_output=True,
+        )
+        existing = sorted(out_dir.glob("f_*.jpg"))
+    uris = [p.as_uri() for p in existing]
+    # Ping-pong loop for seamless continuous motion
+    return uris + uris[-2:0:-1] if len(uris) > 2 else uris
+
+
+def build_sample_html(shots: list[dict], words: list[dict], rms_env: list[float], clip_frames_map: dict[str, list[str]]) -> str:
     css = CSS_PATH.read_text(encoding="utf-8") if CSS_PATH.exists() else ""
     engine = ENGINE_PATH.read_text(encoding="utf-8") if ENGINE_PATH.exists() else ""
 
+    av_expl = (AVATAR_DIR / "narrator_explaining.png").as_uri()
+    av_shock = (AVATAR_DIR / "narrator_shocked.png").as_uri()
+
     shots_js = []
     for s in shots:
-        bg = stills_dir / f"{s['shot_id']}.png"
+        sid = s["shot_id"]
         shots_js.append({
-            "shot_id": s["shot_id"],
+            "shot_id": sid,
             "type": s["type"],
             "start_s": s["start_ms"] / 1000.0,
             "end_s": s["end_ms"] / 1000.0,
-            "title": s["title"],
-            "bg_uri": bg.as_uri() if bg.exists() else None,
+            "frames": clip_frames_map.get(sid, []),
         })
 
     words_js = [
@@ -66,38 +86,33 @@ def build_sample_html(shots: list[dict], words: list[dict], rms_env: list[float]
 html, body {{ width:1920px; height:1080px; overflow:hidden; background:#070B12; font-family:"Bahnschrift","Segoe UI",sans-serif; }}
 .layer {{ position:absolute; inset:0; }}
 .bg-img {{ position:absolute; inset:0; width:1920px; height:1080px; object-fit:cover; transform-origin:center center; }}
-.vignette {{ position:absolute; inset:0; pointer-events:none; background:radial-gradient(ellipse at center, transparent 42%, rgba(7,11,18,0.85) 100%); }}
+.vignette {{ position:absolute; inset:0; pointer-events:none; background:radial-gradient(ellipse at center, transparent 42%, rgba(7,11,18,0.82) 100%); }}
 .kinetic-wrap {{
-  position:absolute; bottom:62px; left:240px; right:120px;
+  position:absolute; bottom:58px; left:280px; right:120px;
   display:flex; justify-content:center; align-items:center; pointer-events:none;
 }}
 .kinetic-pill {{
   display:inline-flex; gap:18px; padding:14px 30px; border-radius:10px;
   background:rgba(7,11,18,0.82); backdrop-filter:blur(10px);
-  border:2px solid rgba(0,229,255,0.35); box-shadow:0 12px 32px rgba(0,0,0,0.75);
+  border:2px solid rgba(0,229,255,0.4); box-shadow:0 12px 32px rgba(0,0,0,0.75);
 }}
-.kw {{ font-size:56px; font-weight:900; letter-spacing:0.02em; color:#94A3B8; transition:none; }}
-.kw.active {{ color:#FFFFFF; text-shadow:0 0 22px rgba(0,229,255,0.8); }}
-.avatar-dock {{ position:absolute; bottom:44px; left:64px; z-index:20; }}
+.kw {{ font-size:56px; font-weight:900; letter-spacing:0.02em; color:#94A3B8; }}
+.kw.active {{ color:#FFFFFF; text-shadow:0 0 22px rgba(0,229,255,0.85); }}
+.avatar-dock {{
+  position:absolute; bottom:38px; left:54px; z-index:20;
+  width:190px; height:190px; border-radius:50%; overflow:hidden;
+  border:4px solid #00E5FF; box-shadow:0 10px 28px rgba(0,0,0,0.85);
+  background:#111827;
+}}
+.avatar-dock img {{ width:100%; height:100%; object-fit:cover; transform-origin:center top; }}
 </style></head>
 <body>
   <div class="bg-plane far"></div>
   <div class="bg-plane mid"></div>
-  <div id="scene-layer" class="layer"></div>
+  <div id="scene-layer" class="layer"><img id="vid-frame" class="bg-img" style="display:none;"/></div>
   <div class="vignette"></div>
   <div id="hud-layer" class="layer"></div>
-  <div class="avatar-dock" id="av-wrap">
-    <svg width="148" height="158" viewBox="0 0 160 170" style="filter:drop-shadow(0 8px 20px rgba(0,0,0,0.9));">
-      <path d="M26 168 Q26 122 80 122 Q134 122 134 168 Z" fill="#111827" stroke="#00E5FF" stroke-width="3"/>
-      <circle cx="80" cy="76" r="44" fill="#1E293B" stroke="#00E5FF" stroke-width="4"/>
-      <rect x="44" y="54" width="72" height="34" rx="10" fill="#070B12" stroke="#00E5FF" stroke-width="2"/>
-      <g id="eyes-normal">
-        <circle id="eye-l" cx="62" cy="71" r="6" fill="#FFFFFF"/>
-        <circle id="eye-r" cx="98" cy="71" r="6" fill="#FFFFFF"/>
-      </g>
-      <ellipse id="av-mouth" cx="80" cy="103" rx="11" ry="3" fill="#FF2A4B" stroke="#FFFFFF" stroke-width="3"/>
-    </svg>
-  </div>
+  <div class="avatar-dock" id="av-wrap"><img id="av-img" src="{av_expl}"/></div>
   <div class="kinetic-wrap"><div class="kinetic-pill" id="k-pill"></div></div>
 
 <script>
@@ -105,14 +120,14 @@ html, body {{ width:1920px; height:1080px; overflow:hidden; background:#070B12; 
 const SHOTS = {json.dumps(shots_js)};
 const WORDS = {json.dumps(words_js)};
 const RMS = {json.dumps(rms_env)};
+const AV_EXPL = {json.dumps(av_expl)};
+const AV_SHOCK = {json.dumps(av_shock)};
 
-const sceneLayer = document.getElementById('scene-layer');
+const vidImg = document.getElementById('vid-frame');
 const hudLayer = document.getElementById('hud-layer');
 const kPill = document.getElementById('k-pill');
 const avWrap = document.getElementById('av-wrap');
-const avMouth = document.getElementById('av-mouth');
-const eyeL = document.getElementById('eye-l');
-const eyeR = document.getElementById('eye-r');
+const avImg = document.getElementById('av-img');
 
 function activeShot(t) {{
   for (let i = 0; i < SHOTS.length; i++) {{
@@ -141,29 +156,34 @@ registerRenderer(function(t) {{
   const lt = Math.max(0, t - s.start_s);
   const dur = Math.max(0.1, s.end_s - s.start_s);
 
-  // 1. Scene & HUD layers
+  // 1. Live AI Video Frame Scrubbing (when AnimateDiff clip exists)
+  if (s.frames && s.frames.length > 0) {{
+    const vfIdx = Math.floor(lt * 16) % s.frames.length;
+    vidImg.src = s.frames[vfIdx];
+    vidImg.style.display = 'block';
+    vidImg.style.transform = cam(lt, dur, 1.0, 1.06, 0, 0);
+  }} else {{
+    vidImg.style.display = 'none';
+  }}
+
+  // 2. HUD & Vector Layers
   if (s.shot_id === 'shot_001') {{
     const sp = spring(lt, 0.15, 200, 16);
-    sceneLayer.innerHTML = `<img class="bg-img" style="transform:${{cam(lt, dur, 1.02, 1.14, -22, -10)}}" src="${{s.bg_uri}}"/>`;
     hudLayer.innerHTML = `<svg width="1920" height="1080" viewBox="0 0 1920 1080">
-      <circle cx="1360" cy="760" r="${{(160 * sp).toFixed(1)}}" fill="none" stroke="#FF2A4B" stroke-width="4" stroke-dasharray="16 10"/>
-      <line x1="1200" y1="760" x2="1520" y2="760" stroke="#FF2A4B" stroke-width="2" opacity="0.7"/>
-      <rect x="1220" y="510" width="290" height="74" rx="8" fill="rgba(7,11,18,0.85)" stroke="#FF2A4B" stroke-width="3" opacity="${{sp.toFixed(2)}}"/>
-      <text x="1365" y="558" text-anchor="middle" fill="#FF2A4B" font-family="monospace" font-size="34" font-weight="900">0.2s BLACKOUT</text>
+      <rect x="1420" y="110" width="380" height="100" rx="10" fill="rgba(7,11,18,0.85)" stroke="#FF2A4B" stroke-width="4" opacity="${{sp.toFixed(2)}}"/>
+      <text x="1610" y="175" text-anchor="middle" fill="#FF2A4B" font-family="monospace" font-size="42" font-weight="900">0.2s BLACKOUT</text>
     </svg>`;
   }} else if (s.shot_id === 'shot_002') {{
-    const mph = odometer(lt, 0.1, dur * 0.75, 12, 99, 0);
+    const mph = odometer(lt, 0.1, dur * 0.75, 18, 99, 0);
     const p = seg(lt, 0, dur);
-    sceneLayer.innerHTML = `<img class="bg-img" style="transform:${{cam(lt, dur, 1.12, 1.0, 35, 0)}}" src="${{s.bg_uri}}"/>`;
     hudLayer.innerHTML = `<svg width="1920" height="1080" viewBox="0 0 1920 1080">
       <path d="M180 780 Q960 120 1740 420" fill="none" stroke="#00E5FF" stroke-width="5" stroke-dasharray="1800" stroke-dashoffset="${{(1800*(1-p)).toFixed(1)}}"/>
-      <rect x="1420" y="140" width="380" height="130" rx="10" fill="rgba(7,11,18,0.82)" stroke="#00E5FF" stroke-width="3"/>
-      <text x="1610" y="210" text-anchor="middle" fill="#FFFFFF" font-family="monospace" font-size="56" font-weight="900">${{mph}} MPH</text>
-      <text x="1610" y="248" text-anchor="middle" fill="#00E5FF" font-family="monospace" font-size="22">44.4 m/s TANGENTIAL</text>
+      <rect x="1420" y="110" width="380" height="130" rx="10" fill="rgba(7,11,18,0.84)" stroke="#00E5FF" stroke-width="3"/>
+      <text x="1610" y="180" text-anchor="middle" fill="#FFFFFF" font-family="monospace" font-size="56" font-weight="900">${{mph}} MPH</text>
+      <text x="1610" y="218" text-anchor="middle" fill="#00E5FF" font-family="monospace" font-size="22">44.4 m/s TANGENTIAL</text>
     </svg>`;
   }} else if (s.shot_id === 'shot_003') {{
     const p = seg(lt, 0.05, dur * 0.75);
-    sceneLayer.innerHTML = '';
     hudLayer.innerHTML = `<svg width="1920" height="1080" viewBox="0 0 1920 1080">
       <rect x="340" y="260" width="340" height="240" rx="14" fill="rgba(0,229,255,0.1)" stroke="#00E5FF" stroke-width="4"/>
       <text x="510" y="390" text-anchor="middle" fill="#00E5FF" font-family="monospace" font-size="36" font-weight="bold">HIP WINCH</text>
@@ -175,19 +195,17 @@ registerRenderer(function(t) {{
   }} else if (s.shot_id === 'shot_004') {{
     const g = odometer(lt, 0.1, dur * 0.7, 1.0, 40.2, 1);
     const pulseOp = 0.25 + 0.45 * pulse(lt, 2.5);
-    sceneLayer.innerHTML = `<img class="bg-img" style="transform:${{cam(lt, dur, 1.0, 1.15, 0, -18)}}" src="${{s.bg_uri}}"/>`;
     hudLayer.innerHTML = `<svg width="1920" height="1080" viewBox="0 0 1920 1080">
       <rect x="0" y="0" width="1920" height="1080" fill="none" stroke="#FF2A4B" stroke-width="24" opacity="${{pulseOp.toFixed(2)}}"/>
-      <rect x="1340" y="130" width="460" height="140" rx="10" fill="rgba(7,11,18,0.88)" stroke="#FF2A4B" stroke-width="4"/>
-      <text x="1570" y="205" text-anchor="middle" fill="#FF2A4B" font-family="monospace" font-size="54" font-weight="900">${{g}} Gs</text>
-      <text x="1570" y="246" text-anchor="middle" fill="#FF9E00" font-family="monospace" font-size="22">PILOT ANTI-G LIMIT: 9.0 Gs</text>
+      <rect x="1340" y="110" width="460" height="140" rx="10" fill="rgba(7,11,18,0.88)" stroke="#FF2A4B" stroke-width="4"/>
+      <text x="1570" y="185" text-anchor="middle" fill="#FF2A4B" font-family="monospace" font-size="54" font-weight="900">${{g}} Gs</text>
+      <text x="1570" y="226" text-anchor="middle" fill="#FF9E00" font-family="monospace" font-size="22">PILOT ANTI-G LIMIT: 9.0 Gs</text>
     </svg>`;
   }} else if (s.shot_id === 'shot_005') {{
     const hitT = 0.65;
     const x = lt < hitT ? lerp(180, 1140, easeInCubic(lt / hitT)) : lerp(1140, 1060, easeOutCubic(Math.min(1, (lt - hitT) / 0.35)));
     const [dx, dy] = shake(lt, hitT, 7);
     const boom = lt >= hitT ? 1 : 0;
-    sceneLayer.innerHTML = '';
     hudLayer.innerHTML = `<svg width="1920" height="1080" viewBox="0 0 1920 1080" style="transform:translate(${{dx.toFixed(1)}}px,${{dy.toFixed(1)}}px)">
       <rect x="140" y="700" width="1640" height="10" fill="#8A959E"/>
       <rect x="1340" y="210" width="170" height="490" fill="#2A3441" stroke="#C4D0D9" stroke-width="5"/>
@@ -206,7 +224,6 @@ registerRenderer(function(t) {{
     </svg>`;
   }} else {{
     const s1 = spring(lt, 0.2, 220, 18), s2 = spring(lt, 1.3, 220, 18), s3 = spring(lt, 2.5, 220, 18), s4 = spring(lt, 3.8, 220, 18);
-    sceneLayer.innerHTML = '';
     hudLayer.innerHTML = `<svg width="1920" height="1080" viewBox="0 0 1920 1080">
       <g transform="translate(220,160) scale(${{s1.toFixed(3)}})" opacity="${{s1.toFixed(2)}}"><rect width="680" height="240" rx="14" fill="rgba(0,229,255,0.08)" stroke="#FF2A4B" stroke-width="4"/><text x="340" y="105" text-anchor="middle" fill="#00E5FF" font-family="monospace" font-size="40" font-weight="bold">01 LAUNCH TENSION</text><text x="340" y="165" text-anchor="middle" fill="#FF2A4B" font-family="monospace" font-size="30">119,000 N (FAIL)</text></g>
       <g transform="translate(1020,160) scale(${{s2.toFixed(3)}})" opacity="${{s2.toFixed(2)}}"><rect width="680" height="240" rx="14" fill="rgba(0,229,255,0.08)" stroke="#FF2A4B" stroke-width="4"/><text x="340" y="105" text-anchor="middle" fill="#00E5FF" font-family="monospace" font-size="40" font-weight="bold">02 40-G TURN</text><text x="340" y="165" text-anchor="middle" fill="#FF2A4B" font-family="monospace" font-size="30">0.2s G-LOC (FAIL)</text></g>
@@ -215,16 +232,14 @@ registerRenderer(function(t) {{
     </svg>`;
   }}
 
-  // 2. RMS Lip-sync + blink + subtle bob on host avatar
+  // 3. Anime Narrator Expression + RMS Pulse & Bob
   const fIdx = Math.min(RMS.length - 1, Math.max(0, Math.round(t * 24)));
   const amp = RMS[fIdx] || 0;
-  avMouth.setAttribute('ry', (2.5 + amp * 13.0).toFixed(1));
-  const bsy = blinkScaleY(t, 3.6);
-  eyeL.setAttribute('r', (6 * bsy).toFixed(2));
-  eyeR.setAttribute('r', (6 * bsy).toFixed(2));
-  avWrap.style.transform = `translateY(${{(Math.sin(t * 6.0) * (1.5 + amp * 5.0)).toFixed(1)}}px)`;
+  const isShocked = (s.shot_id === 'shot_001' || s.shot_id === 'shot_004');
+  avImg.src = isShocked ? AV_SHOCK : AV_EXPL;
+  avWrap.style.borderColor = isShocked ? '#FF2A4B' : '#00E5FF';
+  avWrap.style.transform = `translateY(${{(Math.sin(t * 7.0) * (1.5 + amp * 7.0)).toFixed(1)}}px) scale(${{(1.0 + amp * 0.04).toFixed(3)}})`;
 
-  // 3. Word-by-word kinetic captions
   renderKineticCaptions(t);
 }});
 </script></body></html>"""
@@ -234,20 +249,26 @@ def main() -> None:
     timeline = json.loads((EP_DIR / "timeline.json").read_text(encoding="utf-8"))[:6]
     words = json.loads((EP_DIR / "audio" / "alignment.json").read_text(encoding="utf-8"))
     vo_wav = EP_DIR / "audio" / "vo_master.wav"
-    stills_dir = EP_DIR / "stills"
+    clips_dir = EP_DIR / "clips"
     cache_dir = EP_DIR / ".cache_sample_pro"
     final_dir = EP_DIR / "final"
     cache_dir.mkdir(parents=True, exist_ok=True)
     final_dir.mkdir(parents=True, exist_ok=True)
+
+    clip_frames_map = {}
+    for sid in ("shot_001", "shot_002", "shot_004"):
+        anim_mp4 = clips_dir / f"{sid}_anim.mp4"
+        if anim_mp4.exists():
+            clip_frames_map[sid] = extract_video_frames(anim_mp4, cache_dir / f"frames_{sid}")
 
     dur_sec = timeline[-1]["end_ms"] / 1000.0
     total_frames = round(dur_sec * 24)
     rms_env = compute_rms_envelope(vo_wav, total_frames, fps=24)
 
     html_path = cache_dir / "sample_pro.html"
-    html_path.write_text(build_sample_html(timeline, words, rms_env, stills_dir), encoding="utf-8")
+    html_path.write_text(build_sample_html(timeline, words, rms_env, clip_frames_map), encoding="utf-8")
 
-    silent_mp4 = cache_dir / "sample_silent.mp4"
+    silent_mp4 = cache_dir / "sample_silent_v3.mp4"
     with sync_playwright() as p:
         try:
             browser = p.chromium.launch(channel="chrome")
@@ -275,7 +296,6 @@ def main() -> None:
             raise RuntimeError(f"FFmpeg failed:\n{err}")
         browser.close()
 
-    # Audio mix with sub-drop + whoosh + bonk + shutter + -14 LUFS
     out_mp4 = final_dir / "sample_30s_v2.mp4"
     bonk_ms = timeline[4]["start_ms"] + 650
     subprocess.run([
