@@ -79,18 +79,30 @@ def composite_shot(
 ) -> None:
     """Composite a 1920x1080 full-bleed cinema shot with borderless HUD and circular avatar."""
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
-    inputs = ["-i", str(viewport_media)]
-    src_dur = probe_duration(viewport_media)
+    is_image = viewport_media.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}
+    if is_image:
+        inputs = ["-loop", "1", "-t", f"{dur_sec:.3f}", "-i", str(viewport_media)]
+        src_dur = dur_sec
+    else:
+        inputs = ["-i", str(viewport_media)]
+        src_dur = probe_duration(viewport_media)
 
     sat = "0.86" if desaturate_bg else "1.00"
-    bg_filters = [f"scale=1920:1080:flags=lanczos,eq=saturation={sat}"]
+    if is_image:
+        # Subtle L->R Ken Burns pan + dark grade so transparent HUDs pop cleanly
+        bg_filters = [
+            f"scale=2112:1188:flags=lanczos,crop=1920:1080:x='min(192,t*{192.0/max(dur_sec,1.0):.3f})':y=54,"
+            f"eq=brightness=-0.10:saturation={sat}"
+        ]
+    else:
+        bg_filters = [f"scale=1920:1080:flags=lanczos,eq=saturation={sat}"]
 
-    if is_veo:
+    if is_veo and not is_image:
         bg_filters.append("delogo=x=1765:y=905:w=145:h=145:show=0")
         if dur_sec > src_dur and src_dur > 0.1:
             factor = dur_sec / src_dur
             bg_filters.append(f"setpts={factor:.6f}*PTS")
-    elif hud_alpha_mov is None and dur_sec > src_dur:
+    elif not is_image and hud_alpha_mov is None and dur_sec > src_dur:
         # Manim full-screen proofs only: hold final diagram frame cleanly
         bg_filters.append("tpad=stop_mode=clone:stop_duration=20")
 

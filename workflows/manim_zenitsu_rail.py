@@ -166,7 +166,81 @@ class BridgeRailHUD(Scene):
                 ("NEXT AUDIT", "GOJO'S INFINITY", BRAND["accent"]),
                 ("MATH MODEL", "lim (d -> 0)", BRAND["text_primary"]),
                 ("PARADOX", "ACHILLES & TORTOISE", BRAND["warning"]),
-                ("QUESTION", "CAN SPACE STOP YOU?", "#22C55E"),
+            ],
+            BRAND["accent"],
+        )
+
+
+class StappPilotRailHUD(Scene):
+    def construct(self):
+        play_spatial_callouts(
+            self, "s2a_stapp_pilots", [-1.5, 0.1, 0],
+            [
+                ("JOHN STAPP RECORD", "46.2 G (ROCKET SLED)", BRAND["accent"]),
+                ("FIGHTER PILOT LIMIT", "9.0 G (BLACKOUT)", BRAND["warning"]),
+                ("ZENITSU OUTPUT", "59,964 G (1,298x)", BRAND["danger"]),
+            ],
+            BRAND["accent"],
+        )
+
+
+class ThermalRailHUD(Scene):
+    def construct(self):
+        play_spatial_callouts(
+            self, "s2b_thermal_burn", [-0.8, 0.2, 0],
+            [
+                ("MACH 1 STAGNATION", "72.1 kPa (86 C)", BRAND["warning"]),
+                ("MACH 3+ SIXFOLD", ">1,000 C PLASMA", BRAND["danger"]),
+                ("HAORI & SKIN", "INSTANT IGNITION", BRAND["danger"]),
+            ],
+            BRAND["danger"],
+        )
+
+
+class TatamiBoomRailHUD(Scene):
+    def construct(self):
+        play_spatial_callouts(
+            self, "s2c_tatami_boom", [0.0, -0.3, 0],
+            [
+                ("WOODEN WALLS", "SHOCKWAVE REFLECTION", BRAND["warning"]),
+                ("OVERPRESSURE", ">100 kPa BLAST", BRAND["danger"]),
+            ],
+            BRAND["danger"],
+        )
+
+
+class ForceImpactRailHUD(Scene):
+    def construct(self):
+        play_spatial_callouts(
+            self, "s3_force_impact", [0.0, -0.6, 0],
+            [
+                ("PEAK LEG THRUST", "35.29 MEGANEWTONS", BRAND["danger"]),
+                ("HUMAN LIMIT", "6,246x EXCEEDED", BRAND["warning"]),
+            ],
+            BRAND["danger"],
+        )
+
+
+class HooverDamRailHUD(Scene):
+    def construct(self):
+        play_spatial_callouts(
+            self, "s4b_hoover_dam", [-0.2, -0.4, 0],
+            [
+                ("STROKE ENERGY", "3.53 MEGAJOULES", BRAND["accent"]),
+                ("HOOVER DAM", "2.08 GW CAPACITY", BRAND["text_primary"]),
+                ("CALF OUTPUT", "6.05 GW (3x DAMS)", BRAND["warning"]),
+            ],
+            BRAND["warning"],
+        )
+
+
+class LaunchRailHUD(Scene):
+    def construct(self):
+        play_spatial_callouts(
+            self, "s6_rail_runway", [-0.4, -0.2, 0],
+            [
+                ("STAPP SAFE (46.2G)", "129.8 m MAGLEV RAIL", BRAND["accent"]),
+                ("PILOT SAFE (9G)", "666 m RUNWAY", BRAND["warning"]),
             ],
             BRAND["accent"],
         )

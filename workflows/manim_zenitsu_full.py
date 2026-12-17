@@ -233,17 +233,20 @@ class SonicBoomOverpressureProof(Scene):
         fit_in_safe_zone(hdr)
         self.play(Write(hdr), run_time=0.7)
 
-        cone_top = Line([-4.5, 0, 0], [3.5, 2.2, 0], color=BRAND["warning"], stroke_width=4)
-        cone_bot = Line([-4.5, 0, 0], [3.5, -2.2, 0], color=BRAND["warning"], stroke_width=4)
-        dot = Dot([-4.5, 0, 0], radius=0.14, color=BRAND["accent"])
-        lbl = Text("MACH CONE: sin(α) = 1 / M = 90° AT MACH 1", font=font, font_size=24, color=BRAND["text_primary"], weight=BOLD).shift(UP * 2.1)
+        lbl = Text("MACH CONE: sin(α) = 1 / M = 90° AT MACH 1", font=font, font_size=24, color=BRAND["text_primary"], weight=BOLD).shift(UP * 2.2)
         fit_in_safe_zone(lbl)
-        self.play(FadeIn(dot), Create(cone_top), Create(cone_bot), Write(lbl), run_time=1.3)
+        cy = -0.15
+        cone_top = Line([-4.2, cy, 0], [3.8, cy + 1.35, 0], color=BRAND["warning"], stroke_width=4)
+        cone_bot = Line([-4.2, cy, 0], [3.8, cy - 1.35, 0], color=BRAND["warning"], stroke_width=4)
+        wall_top = DashedLine([-4.5, cy + 1.45, 0], [4.5, cy + 1.45, 0], color=BRAND["text_muted"], stroke_width=2)
+        wall_bot = DashedLine([-4.5, cy - 1.45, 0], [4.5, cy - 1.45, 0], color=BRAND["text_muted"], stroke_width=2)
+        dot = Dot([-4.2, cy, 0], radius=0.14, color=BRAND["accent"])
+        self.play(Create(wall_top), Create(wall_bot), FadeIn(dot), Create(cone_top), Create(cone_bot), Write(lbl), run_time=1.3)
 
-        blast = Text("OVERPRESSURE: >100 kPa  |  EARDRUMS & WALLS SHATTERED", font=font, font_size=26, color=BRAND["danger"], weight=BOLD).shift(DOWN * 2.3)
+        blast = Text("OVERPRESSURE: >100 kPa  |  EARDRUMS & WALLS SHATTERED", font=font, font_size=25, color=BRAND["danger"], weight=BOLD).shift(DOWN * 2.45)
         fit_in_safe_zone(blast)
         self.play(FadeIn(blast, scale=1.06), run_time=0.8)
-        self.wait(7.0)
+        self.wait(3.2)
         assert_in_safe_zone(self)
 
 

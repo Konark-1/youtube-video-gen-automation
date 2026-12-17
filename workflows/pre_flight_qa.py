@@ -38,10 +38,17 @@ def run_preflight(shots: list[dict], durations: list[float], max_anime_cut_sec: 
         if t_cursor < 30.0:
             assert not shot.get("has_gore", False), f"[QA FAIL] Gore/blood flagged in first 30s on '{shot['id']}'"
 
-        # 3. Zero-Freeze Duration Guard on ALL live video clips (Veo or Anime)
+        # 3. Anti-PPT & Zero-Freeze Guards
+        if shot.get("viewport") is None and "chapter" not in t_tags:
+            assert dur <= 6.2, (
+                f"[QA FAIL] Anti-PPT violation on '{shot['id']}': plain Manim screen {dur:.2f}s > 6.2s cap (cut to reference visual + transparent HUD)"
+            )
+        elif shot.get("viewport") is not None:
+            vp = Path(shot["viewport"])
+            assert vp.exists(), f"[QA FAIL] Missing viewport asset: {vp}"
+
         if shot.get("is_veo", False) or shot.get("is_anime_clip", False):
             vp = Path(shot["viewport"])
-            assert vp.exists(), f"[QA FAIL] Missing video clip: {vp}"
             info = probe_media(vp)
             assert dur <= info["duration"] * 1.15, (
                 f"[QA FAIL] Video freeze risk on '{shot['id']}': VO {dur:.2f}s > 1.15x clip {info['duration']:.2f}s"
