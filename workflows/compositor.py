@@ -88,13 +88,11 @@ def composite_shot(
     if is_veo:
         bg_filters.append("delogo=x=1765:y=905:w=145:h=145:show=0")
         if dur_sec > src_dur and src_dur > 0.1:
-            factor = min(1.22, dur_sec / src_dur)
+            factor = dur_sec / src_dur
             bg_filters.append(f"setpts={factor:.6f}*PTS")
-            if dur_sec > src_dur * factor:
-                bg_filters.append("tpad=stop_mode=clone:stop_duration=10")
-    else:
-        if dur_sec > src_dur:
-            bg_filters.append("tpad=stop_mode=clone:stop_duration=60")
+    elif hud_alpha_mov is None and dur_sec > src_dur:
+        # Manim full-screen proofs only: hold final diagram frame cleanly
+        bg_filters.append("tpad=stop_mode=clone:stop_duration=20")
 
     bg_filters.append("fps=24,setsar=1")
     fc = [f"[0:v]{','.join(bg_filters)}[base]"]

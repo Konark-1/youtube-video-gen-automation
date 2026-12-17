@@ -176,14 +176,9 @@ def write_ass_captions(shots: list[dict], phrase_timings: dict[str, list[float]]
     for shot in shots:
         durs = phrase_timings[shot["id"]]
         for (text, _, _, _), p_dur in zip(shot["phrases"], durs):
-            words = text.split()
-            # Split long phrases into <=6-word chunks for snappy 1-2 line captions
-            chunk_size = 6
-            chunks = [" ".join(words[i : i + chunk_size]) for i in range(0, len(words), chunk_size)]
-            c_dur = p_dur / max(1, len(chunks))
-            for ch in chunks:
-                lines.append(f"Dialogue: 0,{_ass_ts(t)},{_ass_ts(t + max(0.25, c_dur - 0.04))},Default,,0,0,0,,{ch}\n")
-                t += c_dur
+            clean = text.replace("...", "").strip()
+            lines.append(f"Dialogue: 0,{_ass_ts(t)},{_ass_ts(t + max(0.30, p_dur - 0.04))},Default,,0,0,0,,{clean}\n")
+            t += p_dur
     out_ass.write_text("".join(lines), encoding="utf-8")
 
 

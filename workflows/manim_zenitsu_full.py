@@ -160,3 +160,36 @@ class ZenitsuBridgeHUD(Scene):
 
         self.play(FadeIn(card), Write(t1), Write(t2), Write(t3), run_time=1.0)
         self.wait(6.0)
+
+
+class GojoInfinityTeaser(Scene):
+    """Shot 9: Original Manim Calculus / Infinite Space Division teaser for Gojo's Infinity (no Zenitsu)."""
+    def construct(self):
+        self.camera.background_color = BRAND["bg_canvas"]
+        font = BRAND["font_name"]
+
+        hdr = Text("NEXT EPISODE: GOJO'S INFINITY", font=font, font_size=34, color=BRAND["accent"], weight=BOLD).to_edge(UP, buff=0.55)
+        fit_in_safe_zone(hdr)
+        self.play(Write(hdr), run_time=0.6)
+
+        barrier = Circle(radius=1.55, color=BRAND["accent"], stroke_width=3, fill_color=BRAND["accent"], fill_opacity=0.10).shift(LEFT * 2.2)
+        core = Dot(barrier.get_center(), radius=0.14, color=BRAND["text_primary"])
+        proj = Dot(barrier.get_center() + RIGHT * 5.8, radius=0.12, color=BRAND["danger"])
+        arrow = Arrow(proj.get_center(), barrier.get_right() + RIGHT * 0.15, color=BRAND["danger"], stroke_width=4)
+
+        self.play(Create(barrier), FadeIn(core), FadeIn(proj), GrowArrow(arrow), run_time=0.8)
+
+        steps = ["d / 2", "d / 4", "d / 8", "d / 16", "lim (d -> 0) = INFINITE STEPS"]
+        lbl = Text(steps[0], font=font, font_size=28, color=BRAND["warning"], weight=BOLD).shift(RIGHT * 2.5 + UP * 1.1)
+        self.play(FadeIn(lbl), run_time=0.35)
+        for s in steps[1:]:
+            nxt = Text(s, font=font, font_size=28, color=BRAND["accent"] if "lim" in s else BRAND["warning"], weight=BOLD).shift(RIGHT * 2.5 + UP * 1.1)
+            fit_in_safe_zone(nxt)
+            self.play(
+                proj.animate.shift(LEFT * 0.9),
+                Transform(lbl, nxt),
+                run_time=0.55,
+            )
+
+        self.wait(3.5)
+        assert_in_safe_zone(self)
