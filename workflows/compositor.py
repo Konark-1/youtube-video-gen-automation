@@ -46,7 +46,10 @@ def composite_shot(
         inputs += ["-t", f"{max_motion_sec:.3f}", "-i", str(viewport_media)]
     else:
         inputs += ["-i", str(viewport_media)]
-    inputs += ["-loop", "1", "-t", f"{dur_sec:.3f}", "-i", str(narrator_png)]
+    if narrator_png.suffix.lower() == ".gif":
+        inputs += ["-ignore_loop", "0", "-t", f"{dur_sec:.3f}", "-i", str(narrator_png)]
+    else:
+        inputs += ["-loop", "1", "-t", f"{dur_sec:.3f}", "-i", str(narrator_png)]
 
     sat = "0.86" if desaturate_pip else "1.00"
     if mode == "pip_rail":

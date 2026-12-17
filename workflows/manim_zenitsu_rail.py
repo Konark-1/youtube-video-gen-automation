@@ -77,14 +77,28 @@ def play_rail_synced(scene: Scene, shot_id: str, title: str, rows: list[tuple[st
 class HookRailHUD(Scene):
     def construct(self):
         play_rail_synced(
-            self, "s1_hook", "TEST SUBJECT // MACH 1",
+            self, "s1_hook", "MYSTERY SUBJECT // MACH 1",
             [
-                ("HUMAN ATTEMPT", "0.10 m CROUCH", BRAND["accent"]),
-                ("SURVIVAL RESULT", "SHOES VAPORIZED", BRAND["danger"]),
-                ("PEAK G-LOAD", "59,964 Gs", BRAND["danger"]),
-                ("EVEN IN A NANOSUIT?", "STILL FATAL", BRAND["warning"]),
+                ("STEP 1: 0 -> 767 MPH", "SKIN FLASHES TO PLASMA", BRAND["danger"]),
+                ("STEP 2: 0.10 m STROKE", "SHOES VAPORIZED", BRAND["warning"]),
+                ("STEP 3: PEAK G-LOAD", "59,964 Gs (BONE POWDER)", BRAND["danger"]),
+                ("EVEN IN A NANOSUIT?", "STILL FATAL", BRAND["accent"]),
             ],
             BRAND["danger"],
+        )
+
+
+class RevealRailHUD(Scene):
+    def construct(self):
+        play_rail_synced(
+            self, "s1b_reveal", "SUBJECT IDENTIFIED",
+            [
+                ("TECHNIQUE", "THUNDERCLAP & FLASH", BRAND["warning"]),
+                ("ACTUAL SPEED", "343 m/s (MACH 1)", BRAND["accent"]),
+                ("PUSH-OFF STROKE", "0.10 m (10 cm)", BRAND["text_primary"]),
+                ("VERDICT", "PHYSICALLY IMPOSSIBLE", BRAND["danger"]),
+            ],
+            BRAND["warning"],
         )
 
 
