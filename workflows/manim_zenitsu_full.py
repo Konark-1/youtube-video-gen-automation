@@ -315,3 +315,146 @@ class Chapter2Wipe(Scene):
 class Chapter3Wipe(Scene):
     def construct(self):
         _render_chapter(self, "CHAPTER 03", "ENGINEERING SURVIVAL AT MACH 1")
+
+
+class Chapter4Wipe(Scene):
+    def construct(self):
+        _render_chapter(self, "CHAPTER 04", "NICHIRIN BLADE METALLURGY")
+
+
+class Chapter5Wipe(Scene):
+    def construct(self):
+        _render_chapter(self, "CHAPTER 05", "SUPERSONIC RESPIRATION CRISIS")
+
+
+class Chapter6Wipe(Scene):
+    def construct(self):
+        _render_chapter(self, "CHAPTER 06", "REAL-WORLD MACH 1 LAUNCHERS")
+
+
+class NichirinDragProof(Scene):
+    def construct(self):
+        self.camera.background_color = BRAND["bg_canvas"]
+        font = BRAND["font_name"]
+        hdr = Text("BLADE AERODYNAMIC SHEAR @ MACH 3", font=font, font_size=32, color=BRAND["accent"], weight=BOLD).to_edge(UP, buff=0.5)
+        fit_in_safe_zone(hdr)
+        self.play(Write(hdr), run_time=0.6)
+        r1 = Text("0.0° EDGE-ON DRAG:      0.4 kN  [SAFE]", font=font, font_size=26, color="#22C55E", weight=BOLD).shift(UP * 0.9)
+        r2 = Text("0.5° WRIST TILT:       10.8 kN  [SNAPS TANG]", font=font, font_size=26, color=BRAND["danger"], weight=BOLD).shift(DOWN * 0.2)
+        r3 = Text("TAMAHAGANE FLEX LIMIT EXCEEDED IN 1.2 ms", font=font, font_size=23, color=BRAND["warning"], weight=BOLD).shift(DOWN * 1.5)
+        for m in (r1, r2, r3):
+            fit_in_safe_zone(m)
+        self.play(Write(r1), run_time=0.8)
+        self.play(Write(r2), run_time=0.9)
+        self.play(FadeIn(r3), run_time=0.6)
+        self.wait(2.2)
+        assert_in_safe_zone(self)
+
+
+def _labeled_bar(label: str, value: str, frac: float, color: str, y: float, font: str) -> VGroup:
+    bar = GaugeBar(width=5.4, height=0.46, initial_fraction=frac).move_to([0.2, y, 0])
+    bar.fill.set_fill(color, opacity=0.95)
+    t_lbl = Text(label, font=font, font_size=20, color=BRAND["text_primary"], weight=BOLD).next_to(bar, LEFT, buff=0.35)
+    t_val = Text(value, font=font, font_size=22, color=color, weight=BOLD).next_to(bar, RIGHT, buff=0.35)
+    grp = VGroup(t_lbl, bar, t_val).move_to([0, y, 0])
+    fit_in_safe_zone(grp)
+    return grp
+
+
+class BladeTemperingProof(Scene):
+    def construct(self):
+        self.camera.background_color = BRAND["bg_canvas"]
+        font = BRAND["font_name"]
+        hdr = Text("STEEL TEMPERING FAILURE @ MACH 3+", font=font, font_size=32, color=BRAND["danger"], weight=BOLD).to_edge(UP, buff=0.5)
+        fit_in_safe_zone(hdr)
+        self.play(Write(hdr), run_time=0.6)
+        b1 = _labeled_bar("MARTENSITE LIMIT", "727 °C", 0.65, BRAND["warning"], 0.9, font)
+        b2 = _labeled_bar("MACH 3 EDGE HEAT", "1,040 °C", 1.0, BRAND["danger"], -0.4, font)
+        b3 = Text("EDGE HARDNESS DROPS FROM 62 HRC TO ANNEALED PUTTY", font=font, font_size=23, color=BRAND["accent"], weight=BOLD).shift(DOWN * 1.9)
+        fit_in_safe_zone(b3)
+        self.play(FadeIn(b1), run_time=0.7)
+        self.play(FadeIn(b2), run_time=0.7)
+        self.play(Write(b3), run_time=0.8)
+        self.wait(2.2)
+        assert_in_safe_zone(self)
+
+
+class AlveoliBarotraumaProof(Scene):
+    def construct(self):
+        self.camera.background_color = BRAND["bg_canvas"]
+        font = BRAND["font_name"]
+        hdr = Text("TOTAL CONCENTRATION BREATHING VS RAM AIR", font=font, font_size=30, color=BRAND["accent"], weight=BOLD).to_edge(UP, buff=0.5)
+        fit_in_safe_zone(hdr)
+        self.play(Write(hdr), run_time=0.6)
+        b1 = _labeled_bar("ALVEOLI RUPTURE", "15 kPa", 0.22, BRAND["warning"], 0.9, font)
+        b2 = _labeled_bar("MACH 1 RAM-AIR", "72.1 kPa", 1.0, BRAND["danger"], -0.4, font)
+        b3 = Text("4.8× LUNG BAROTRAUMA THRESHOLD ON INHALE", font=font, font_size=24, color=BRAND["danger"], weight=BOLD).shift(DOWN * 1.9)
+        fit_in_safe_zone(b3)
+        self.play(FadeIn(b1), run_time=0.7)
+        self.play(FadeIn(b2), run_time=0.7)
+        self.play(Write(b3), run_time=0.8)
+        self.wait(2.2)
+        assert_in_safe_zone(self)
+
+
+class VO2PowerDeficitProof(Scene):
+    def construct(self):
+        self.camera.background_color = BRAND["bg_canvas"]
+        font = BRAND["font_name"]
+        hdr = Text("AEROBIC OXYGEN DEMAND @ 6.05 GW", font=font, font_size=32, color=BRAND["accent"], weight=BOLD).to_edge(UP, buff=0.5)
+        fit_in_safe_zone(hdr)
+        self.play(Write(hdr), run_time=0.6)
+        e1 = Text("1 LITER O2  =  20.9 kJ METABOLIC ENERGY", font=font, font_size=26, color=BRAND["text_primary"], weight=BOLD).shift(UP * 1.1)
+        e2 = Text("6.05 GW  =  289,000 LITERS AIR / SECOND", font=font, font_size=28, color=BRAND["danger"], weight=BOLD).shift(UP * 0.0)
+        e3 = Text("1 OLYMPIC SWIMMING POOL EVERY 8.6 SECONDS", font=font, font_size=25, color=BRAND["warning"], weight=BOLD).shift(DOWN * 1.2)
+        for m in (e1, e2, e3):
+            fit_in_safe_zone(m)
+        self.play(Write(e1), run_time=0.8)
+        self.play(Write(e2), run_time=0.8)
+        self.play(FadeIn(e3), run_time=0.7)
+        self.wait(2.2)
+        assert_in_safe_zone(self)
+
+
+class LauncherComparisonProof(Scene):
+    def construct(self):
+        self.camera.background_color = BRAND["bg_canvas"]
+        font = BRAND["font_name"]
+        hdr = Text("MAN-MADE LAUNCHERS VS ZENITSU", font=font, font_size=32, color=BRAND["accent"], weight=BOLD).to_edge(UP, buff=0.5)
+        fit_in_safe_zone(hdr)
+        self.play(Write(hdr), run_time=0.6)
+        b1 = _labeled_bar("NAVY EMALS (100 m)", "70 m/s · 6 G", 0.25, BRAND["accent"], 1.1, font)
+        b2 = _labeled_bar("NAVAL RAILGUN (32 MJ)", "2,500 m/s", 0.85, BRAND["warning"], -0.25, font)
+        b3 = _labeled_bar("ZENITSU (0.10 m)", "343 m/s · 60k G", 1.0, BRAND["danger"], -1.6, font)
+        self.play(FadeIn(b1), run_time=0.6)
+        self.play(FadeIn(b2), run_time=0.6)
+        self.play(FadeIn(b3), run_time=0.6)
+        self.wait(2.4)
+        assert_in_safe_zone(self)
+
+
+class SubsystemScorecardProof(Scene):
+    def construct(self):
+        self.camera.background_color = BRAND["bg_canvas"]
+        font = BRAND["font_name"]
+        hdr = Text("FINAL SUBSYSTEM SURVIVAL SCORECARD", font=font, font_size=32, color=BRAND["accent"], weight=BOLD).to_edge(UP, buff=0.5)
+        fit_in_safe_zone(hdr)
+        self.play(Write(hdr), run_time=0.6)
+        rows = [
+            ("KINEMATICS (59,964 G)", "FATAL", BRAND["danger"], 1.45),
+            ("THERMAL & SONIC BOOM", "FATAL", BRAND["danger"], 0.75),
+            ("BONES & ACHILLES (35.3 MN)", "FATAL", BRAND["danger"], 0.05),
+            ("NICHIRIN METALLURGY", "MELTS / SNAPS", BRAND["warning"], -0.65),
+            ("RESPIRATION (BAROTRAUMA)", "FATAL", BRAND["danger"], -1.35),
+            ("666 m MAGLEV RUNWAY", "SURVIVABLE", "#22C55E", -2.05),
+        ]
+        mobs = []
+        for k, v, col, y in rows:
+            tk = Text(k, font=font, font_size=22, color=BRAND["text_primary"]).move_to([-2.4, y, 0])
+            tv = Text(v, font=font, font_size=22, color=col, weight=BOLD).move_to([3.2, y, 0])
+            fit_in_safe_zone(tk)
+            fit_in_safe_zone(tv)
+            mobs.append(VGroup(tk, tv))
+        self.play(LaggedStart(*[FadeIn(m, shift=RIGHT * 0.15) for m in mobs], lag_ratio=0.18), run_time=2.2)
+        self.wait(2.2)
+        assert_in_safe_zone(self)

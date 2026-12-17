@@ -244,3 +244,79 @@ class LaunchRailHUD(Scene):
             ],
             BRAND["accent"],
         )
+
+
+class NichirinBladeHUD(Scene):
+    def construct(self):
+        play_spatial_callouts(
+            self, "s9_nichirin_heat", [-0.5, 0.1, 0],
+            [
+                ("STEEL TEMPER LIMIT", "727 C AUSTENITE", BRAND["warning"]),
+                ("MACH 3 EDGE HEAT", "1,040 C (SOFTENS)", BRAND["danger"]),
+                ("SPARK SHOWER", "TRIBO-OXIDATION", BRAND["accent"]),
+            ],
+            BRAND["danger"],
+        )
+
+
+class KatanaShearHUD(Scene):
+    def construct(self):
+        play_spatial_callouts(
+            self, "s9_katana_shear", [-0.2, 0.0, 0],
+            [
+                ("0.5 DEG WRIST TILT", "10.8 kN LATERAL SHEAR", BRAND["danger"]),
+                ("BLADE INTEGRITY", "SNAPS IN 1.2 ms", BRAND["warning"]),
+            ],
+            BRAND["danger"],
+        )
+
+
+class RamAirLungsHUD(Scene):
+    def construct(self):
+        play_spatial_callouts(
+            self, "s10_ram_air_lungs", [-0.6, 0.1, 0],
+            [
+                ("ALVEOLI LIMIT", "15 kPa MAX", BRAND["warning"]),
+                ("MACH 1 RAM-AIR", "72.1 kPa (4.8x)", BRAND["danger"]),
+                ("INHALATION", "INSTANT BAROTRAUMA", BRAND["danger"]),
+            ],
+            BRAND["danger"],
+        )
+
+
+class OlympicPoolHUD(Scene):
+    def construct(self):
+        play_spatial_callouts(
+            self, "s10_olympic_pool", [0.0, -0.2, 0],
+            [
+                ("PEAK POWER", "6.05 GIGAWATTS", BRAND["accent"]),
+                ("AIR REQUIRED", "289,000 L / SECOND", BRAND["warning"]),
+                ("METABOLISM", "100% ANAEROBIC", "#22C55E"),
+            ],
+            BRAND["accent"],
+        )
+
+
+class EmalsCarrierHUD(Scene):
+    def construct(self):
+        play_spatial_callouts(
+            self, "s11_emals_carrier", [-0.5, 0.0, 0],
+            [
+                ("NAVY EMALS", "70 m/s OVER 100 m", BRAND["accent"]),
+                ("PEAK ACCEL", "4 TO 6 Gs (SAFE)", "#22C55E"),
+            ],
+            BRAND["accent"],
+        )
+
+
+class NavalRailgunHUD(Scene):
+    def construct(self):
+        play_spatial_callouts(
+            self, "s11_naval_railgun", [-0.4, 0.1, 0],
+            [
+                ("MUZZLE ENERGY", "32 MJ (MACH 7)", BRAND["warning"]),
+                ("ZENITSU CALF", "3.53 MJ IN 0.58 ms", BRAND["danger"]),
+                ("RAIL EROSION", "MELTS AFTER ~10 SHOTS", BRAND["accent"]),
+            ],
+            BRAND["warning"],
+        )
