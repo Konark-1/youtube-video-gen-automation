@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 """
-Full-Bleed 1920x1080 Cinema Compositor (Hydrogen Spec):
-  - 100% Full-Bleed 1920x1080 Visual Stage (Veo AI / L->R Anime Montages / Full-Res Manim Proofs)
-  - Zero-Loop Slow-Mo for Veo AI clips (setpts stretch + tblend, never -stream_loop)
-  - Automatic Gemini sparkle watermark blur/removal on Veo clips (delogo + soft blur)
-  - Compact Top-Right Floating Glass Manim HUD (1920x1080 RGBA, <=12% footprint)
-  - Selective 168x168 Animated Techwear Avatar at (48, 792) (shown on commentary/hook/meme beats, hidden on pure proofs)
-  - Global contrast/color glue + 3% film grain + bt709
+Full-Bleed 1920x1080 Cinema Compositor (Hydrogen Screen-Zone Spec):
+  - 100% Full-Bleed 1920x1080 Visual Stage (Veo AI / L->R Anime Montages / 1080p Manim Proofs)
+  - Zero-Loop Slow-Mo for Veo AI clips (<=1.22x, no tblend ghosting)
+  - Automatic Gemini sparkle watermark removal (delogo)
+  - Borderless Transparent Manim Spatial Callouts + Pointer Lines (zero dark widget boxes)
+  - Circular 176x176 Animated Techwear Avatar at Bottom-Left (72, 800) with cyan rim (no square sticker)
+  - Bottom-Center Kinetic Captions at y=870..960 (clears YouTube 1000-1080 scrubber)
 """
 
 import json
 import subprocess
 from pathlib import Path
+from PIL import Image, ImageDraw
 from brand_tokens import BRAND
 
 
@@ -23,6 +24,50 @@ def probe_duration(path: Path) -> float:
     return float(json.loads(out).get("format", {}).get("duration", 0.0))
 
 
+def ensure_circle_mask(mask_png: Path, size: int = 176) -> Path:
+    if mask_png.exists():
+        return mask_png
+    mask_png.parent.mkdir(parents=True, exist_ok=True)
+    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+    draw.ellipse((4, 4, size - 4, size - 4), fill=(255, 255, 255, 255))
+    img.save(mask_png)
+    return mask_png
+
+
+def build_circle_avatar_mov(avatar_gif: Path, out_mov: Path, dur_sec: float, size: int = 176) -> Path:
+    """Convert animated .gif into a clean circular RGBA .mov with thin cyan rim (zero square box)."""
+    mask_png = ensure_circle_mask(out_mov.parent / f"circle_mask_{size}.png", size=size)
+    ring_png = out_mov.parent / f"circle_ring_{size}.png"
+    if not ring_png.exists():
+        ring = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+        d = ImageDraw.Draw(ring)
+        d.ellipse((2, 2, size - 3, size - 3), outline=(56, 189, 248, 235), width=4)
+        ring.save(ring_png)
+
+    if avatar_gif.suffix.lower() == ".gif":
+        in_args = ["-ignore_loop", "0", "-t", f"{dur_sec:.3f}", "-i", str(avatar_gif)]
+    else:
+        in_args = ["-loop", "1", "-t", f"{dur_sec:.3f}", "-i", str(avatar_gif)]
+
+    subprocess.run(
+        [
+            "ffmpeg", "-y", *in_args,
+            "-loop", "1", "-t", f"{dur_sec:.3f}", "-i", str(mask_png),
+            "-loop", "1", "-t", f"{dur_sec:.3f}", "-i", str(ring_png),
+            "-filter_complex",
+            f"[0:v]scale={size}:{size}:flags=lanczos,format=rgba[av];"
+            f"[1:v]alphaextract[m];[av][m]alphamerge[circ];"
+            f"[circ][2:v]overlay=0:0:shortest=1,fps=24[vout]",
+            "-map", "[vout]", "-t", f"{dur_sec:.3f}",
+            "-c:v", "qtrle", "-an", str(out_mov),
+        ],
+        check=True,
+        capture_output=True,
+    )
+    return out_mov
+
+
 def composite_shot(
     viewport_media: Path,
     hud_alpha_mov: Path | None,
@@ -32,7 +77,7 @@ def composite_shot(
     desaturate_bg: bool = False,
     is_veo: bool = False,
 ) -> None:
-    """Composite a 1920x1080 full-bleed cinema shot with optional transparent HUD and 168x168 avatar."""
+    """Composite a 1920x1080 full-bleed cinema shot with borderless HUD and circular avatar."""
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
     inputs = ["-i", str(viewport_media)]
     src_dur = probe_duration(viewport_media)
@@ -41,7 +86,6 @@ def composite_shot(
     bg_filters = [f"scale=1920:1080:flags=lanczos,eq=saturation={sat}"]
 
     if is_veo:
-        # Hide bottom-right Gemini sparkle cleanly with delogo
         bg_filters.append("delogo=x=1765:y=905:w=145:h=145:show=0")
         if dur_sec > src_dur and src_dur > 0.1:
             factor = min(1.22, dur_sec / src_dur)
@@ -65,12 +109,10 @@ def composite_shot(
         idx += 1
 
     if avatar_gif and avatar_gif.exists():
-        if avatar_gif.suffix.lower() == ".gif":
-            inputs += ["-ignore_loop", "0", "-t", f"{dur_sec:.3f}", "-i", str(avatar_gif)]
-        else:
-            inputs += ["-loop", "1", "-t", f"{dur_sec:.3f}", "-i", str(avatar_gif)]
-        fc.append(f"[{idx}:v]scale=168:168:flags=lanczos,drawbox=x=0:y=0:w=168:h=168:color={BRAND['accent']}@0.92:t=3[av]")
-        fc.append(f"{cur}[av]overlay=x=48:y=792:shortest=1[with_av]")
+        circ_mov = out_mp4.parent / f"{out_mp4.stem}_av.mov"
+        build_circle_avatar_mov(avatar_gif, circ_mov, dur_sec, size=176)
+        inputs += ["-i", str(circ_mov)]
+        fc.append(f"{cur}[{idx}:v]overlay=x=72:y=792:shortest=1[with_av]")
         cur = "[with_av]"
 
     fc.append(
@@ -93,4 +135,4 @@ def composite_shot(
         ],
         check=True,
     )
-    print(f"[COMP] Composited 1080p full-bleed shot -> {out_mp4.name}")
+    print(f"[COMP] Composited 1080p cinema shot -> {out_mp4.name}")

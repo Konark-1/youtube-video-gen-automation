@@ -153,14 +153,57 @@ def build_audio_tracks(shots: list[dict], vo_wav: Path, bed_wav: Path) -> tuple[
     return shot_durations, phrase_timings
 
 
-def master_video_audio(silent_mp4: Path, vo_wav: Path, bed_wav: Path, final_mp4: Path) -> None:
-    """Broadcast VO EQ + sidechain ducking of dark-synth/SFX bed + -14 LUFS master."""
+def _ass_ts(sec: float) -> str:
+    h = int(sec // 3600)
+    m = int((sec % 3600) // 60)
+    s = sec % 60
+    return f"{h}:{m:02d}:{s:05.2f}"
+
+
+def write_ass_captions(shots: list[dict], phrase_timings: dict[str, list[float]], out_ass: Path) -> None:
+    """Write clean borderless Bottom-Center kinetic captions (MarginV=95 clears YouTube scrubber)."""
+    header = (
+        "[Script Info]\nScriptType: v4.00+\nPlayResX: 1920\nPlayResY: 1080\n\n"
+        "[V4+ Styles]\n"
+        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, "
+        "Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
+        "Alignment, MarginL, MarginR, MarginV, Encoding\n"
+        "Style: Default,Bahnschrift,44,&H00F1F5F9,&H0038BDF8,&H000B0F17,&H80000000,-1,0,0,0,100,100,0,0,1,3,2,2,340,340,95,1\n\n"
+        "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
+    )
+    lines = [header]
+    t = 0.0
+    for shot in shots:
+        durs = phrase_timings[shot["id"]]
+        for (text, _, _, _), p_dur in zip(shot["phrases"], durs):
+            words = text.split()
+            # Split long phrases into <=6-word chunks for snappy 1-2 line captions
+            chunk_size = 6
+            chunks = [" ".join(words[i : i + chunk_size]) for i in range(0, len(words), chunk_size)]
+            c_dur = p_dur / max(1, len(chunks))
+            for ch in chunks:
+                lines.append(f"Dialogue: 0,{_ass_ts(t)},{_ass_ts(t + max(0.25, c_dur - 0.04))},Default,,0,0,0,,{ch}\n")
+                t += c_dur
+    out_ass.write_text("".join(lines), encoding="utf-8")
+
+
+def master_video_audio(silent_mp4: Path, vo_wav: Path, bed_wav: Path, final_mp4: Path, ass_path: Path | None = None) -> None:
+    """Broadcast VO EQ + sidechain ducking of dark-synth/SFX bed + optional .ass captions + -14 LUFS master."""
+    cmd = [
+        "ffmpeg", "-y",
+        "-i", str(silent_mp4),
+        "-i", str(vo_wav),
+        "-i", str(bed_wav),
+    ]
+    if ass_path and ass_path.exists():
+        esc = str(ass_path).replace("\\", "/").replace(":", "\\:")
+        v_map = ["-vf", f"ass='{esc}'", "-c:v", "libx264", "-crf", "16", "-preset", "fast"]
+    else:
+        v_map = ["-c:v", "copy"]
+
     subprocess.run(
         [
-            "ffmpeg", "-y",
-            "-i", str(silent_mp4),
-            "-i", str(vo_wav),
-            "-i", str(bed_wav),
+            *cmd,
             "-filter_complex",
             "[1:a]aresample=48000,aformat=sample_fmts=s16:channel_layouts=stereo,"
             "highpass=f=85,equalizer=f=3500:t=q:w=1.2:g=3.0,equalizer=f=10000:t=q:w=1.0:g=2.0,"
@@ -169,7 +212,7 @@ def master_video_audio(silent_mp4: Path, vo_wav: Path, bed_wav: Path, final_mp4:
             "[mus][vo_sc]sidechaincompress=threshold=0.02:ratio=5:attack=15:release=160[ducked];"
             "[vo_mix][ducked]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=7[aout]",
             "-map", "0:v:0", "-map", "[aout]",
-            "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
+            *v_map, "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
             "-movflags", "+faststart", str(final_mp4),
         ],
         check=True,

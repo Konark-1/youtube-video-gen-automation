@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from audio_engine import build_audio_tracks, master_video_audio
+from audio_engine import build_audio_tracks, master_video_audio, write_ass_captions
 from compositor import composite_shot
 from pre_flight_qa import run_preflight
 
@@ -271,7 +271,9 @@ def main() -> None:
     concat_txt.write_text("\n".join(f"file '{p.as_posix()}'" for p in comp_clips) + "\n", encoding="utf-8")
     subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat_txt), "-c", "copy", str(silent_mp4)], check=True)
 
-    master_video_audio(silent_mp4, vo_wav, bed_wav, final_mp4)
+    ass_path = cache / "captions.ass"
+    write_ass_captions(SHOTS_SPEC, phrase_timings, ass_path)
+    master_video_audio(silent_mp4, vo_wav, bed_wav, final_mp4, ass_path=ass_path)
 
     # Verify Shot 1 (Veo Mach-1 L->R + pill), Shot 5 (Veo Crater), Shot 6 (Veo CNT Nanosuit)
     t_s1 = durations[0] - 0.8

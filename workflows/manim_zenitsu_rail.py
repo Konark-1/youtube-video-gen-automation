@@ -1,6 +1,7 @@
 """
-Compact Floating Top-Right Glass Telemetry Pills (1920x1080 RGBA @ 24fps) synced to exact VO phrases.
-Replaces the old 600x920 dashboard rail so 88%+ of the 1920x1080 frame stays full-bleed cinema.
+Borderless Spatial Callouts + Pointer Lines (1920x1080 RGBA @ 24fps) — Hydrogen Screen-Zone Spec.
+Zero dark HUD widget boxes! Clean drop-shadowed typography in the rule-of-thirds safe zone
+with thin animated leader lines and bottom-center kinetic punchlines.
 """
 
 import json
@@ -26,58 +27,64 @@ def load_phrase_timings(shot_id: str, fallback: list[float]) -> list[float]:
     return fallback
 
 
-def play_pill_synced(scene: Scene, shot_id: str, title: str, rows: list[tuple[str, str, str]], accent: str) -> None:
+def play_spatial_callouts(
+    scene: Scene,
+    shot_id: str,
+    target_pt: list[float],
+    callouts: list[tuple[str, str, str]],
+    accent: str,
+) -> None:
+    """
+    Place borderless typography in the right third (x ~ +3.7) with a subtle dark shadow
+    and a thin animated vector pointer line to the hero subject.
+    """
     font = BRAND["font_name"]
-    panel = RoundedRectangle(
-        width=3.85, height=3.45, corner_radius=0.14,
-        fill_color=BRAND["surface"], fill_opacity=0.82,
-        stroke_color=accent, stroke_width=2.0,
-    ).to_corner(UR, buff=0.38)
+    timings = load_phrase_timings(shot_id, [2.5] * len(callouts))
 
-    hdr = Text(title, font=font, font_size=18, color=accent, weight=BOLD)
-    if hdr.width > 3.45:
-        hdr.scale_to_fit_width(3.45)
-    hdr.move_to(panel.get_top() + DOWN * 0.34)
-    div = Line(
-        panel.get_left() + RIGHT * 0.20,
-        panel.get_right() + LEFT * 0.20,
-        color=BRAND["border"], stroke_width=1.5,
-    ).next_to(hdr, DOWN, buff=0.12)
+    # Subtle target dot + leader line toward upper-right third
+    anchor_x = 3.55
+    top_y = 2.55
+    dot = Dot(point=target_pt, radius=0.07, color=accent)
+    elbow = [anchor_x - 1.55, top_y - 0.15, 0]
+    line = VGroup(
+        Line(target_pt, elbow, color=accent, stroke_width=2.2),
+        Line(elbow, [anchor_x - 0.95, top_y - 0.15, 0], color=accent, stroke_width=2.2),
+    )
 
-    timings = load_phrase_timings(shot_id, [2.0] * len(rows))
-    scene.play(FadeIn(panel), Write(hdr), Create(div), run_time=0.32)
+    scene.play(FadeIn(dot, scale=1.4), Create(line), run_time=0.35)
 
-    top_y = div.get_y() - 0.34
-    step = 0.68
-    cx = panel.get_x()
-    for idx, (k, v, col) in enumerate(rows):
+    step = 1.05
+    for idx, (k, v, col) in enumerate(callouts):
         y = top_y - idx * step
-        k_txt = Text(k, font=font, font_size=13, color=BRAND["text_muted"])
-        v_txt = Text(v, font=font, font_size=19, color=col, weight=BOLD)
-        if k_txt.width > 3.45:
-            k_txt.scale_to_fit_width(3.45)
-        if v_txt.width > 3.45:
-            v_txt.scale_to_fit_width(3.45)
-        k_txt.move_to([cx, y + 0.12, 0])
-        v_txt.move_to([cx, y - 0.13, 0])
+        k_txt = Text(k, font=font, font_size=16, color=BRAND["text_muted"])
+        v_txt = Text(v, font=font, font_size=28, color=col, weight=BOLD)
+        if k_txt.width > 4.2:
+            k_txt.scale_to_fit_width(4.2)
+        if v_txt.width > 4.2:
+            v_txt.scale_to_fit_width(4.2)
 
-        assert v_txt.get_bottom()[1] > panel.get_bottom()[1] + 0.15, f"Row {idx} overflows pill!"
+        # Clean shadow behind borderless text for 100% legibility over bright/dark footage
+        k_sh = k_txt.copy().set_color("#000000").set_opacity(0.75).shift(RIGHT * 0.03 + DOWN * 0.03)
+        v_sh = v_txt.copy().set_color("#000000").set_opacity(0.80).shift(RIGHT * 0.04 + DOWN * 0.04)
 
-        dur = timings[idx] if idx < len(timings) else 2.0
-        anim_t = min(0.30, max(0.18, dur * 0.22))
-        wait_t = max(0.0, dur - (0.32 if idx == 0 else 0.0) - anim_t)
-        scene.play(FadeIn(k_txt, shift=UP * 0.06), FadeIn(v_txt, shift=UP * 0.06), run_time=anim_t)
+        k_grp = VGroup(k_sh, k_txt).move_to([anchor_x, y + 0.18, 0]).align_to([anchor_x - 0.85, 0, 0], LEFT)
+        v_grp = VGroup(v_sh, v_txt).move_to([anchor_x, y - 0.18, 0]).align_to([anchor_x - 0.85, 0, 0], LEFT)
+
+        dur = timings[idx] if idx < len(timings) else 2.5
+        anim_t = min(0.32, max(0.18, dur * 0.22))
+        wait_t = max(0.0, dur - (0.35 if idx == 0 else 0.0) - anim_t)
+        scene.play(FadeIn(k_grp, shift=UP * 0.06), FadeIn(v_grp, shift=UP * 0.06), run_time=anim_t)
         if wait_t > 0:
             scene.wait(wait_t)
 
 
 class HookRailHUD(Scene):
     def construct(self):
-        play_pill_synced(
-            self, "s1_hook", "MYSTERY SUBJECT // MACH 1",
+        play_spatial_callouts(
+            self, "s1_hook", [0.3, -0.2, 0],
             [
-                ("TARGET SPEED", "767 MPH (MACH 1)", BRAND["accent"]),
-                ("LAUNCH STROKE", "0.10 m (10 cm)", BRAND["warning"]),
+                ("TARGET VELOCITY", "767 MPH (MACH 1)", BRAND["accent"]),
+                ("PUSH-OFF STROKE", "10 CENTIMETERS", BRAND["warning"]),
             ],
             BRAND["accent"],
         )
@@ -85,11 +92,11 @@ class HookRailHUD(Scene):
 
 class SkinBurnRailHUD(Scene):
     def construct(self):
-        play_pill_synced(
-            self, "s1_skinburn", "THERMAL & G-LOAD AUDIT",
+        play_spatial_callouts(
+            self, "s1_skinburn", [-1.2, 0.4, 0],
             [
-                ("AIR COMPRESSION", "SKIN FLASHES TO PLASMA", BRAND["danger"]),
-                ("PEAK ACCELERATION", "59,964 Gs (BONE POWDER)", BRAND["danger"]),
+                ("AIR COMPRESSION", "SKIN -> PLASMA", BRAND["danger"]),
+                ("PEAK G-LOAD", "59,964 Gs", BRAND["danger"]),
                 ("CNT NANOSUIT?", "STILL FATAL", BRAND["warning"]),
             ],
             BRAND["danger"],
@@ -98,12 +105,12 @@ class SkinBurnRailHUD(Scene):
 
 class RevealRailHUD(Scene):
     def construct(self):
-        play_pill_synced(
-            self, "s1b_reveal", "SUBJECT IDENTIFIED",
+        play_spatial_callouts(
+            self, "s1b_reveal", [-0.6, -0.4, 0],
             [
                 ("TECHNIQUE", "THUNDERCLAP & FLASH", BRAND["warning"]),
                 ("VELOCITY", "343 m/s (MACH 1)", BRAND["accent"]),
-                ("STROKE", "0.10 m (10 cm)", BRAND["text_primary"]),
+                ("STROKE", "0.10 m CROUCH", BRAND["text_primary"]),
                 ("VERDICT", "PHYSICALLY IMPOSSIBLE", BRAND["danger"]),
             ],
             BRAND["warning"],
@@ -112,13 +119,13 @@ class RevealRailHUD(Scene):
 
 class CraterRailHUD(Scene):
     def construct(self):
-        play_pill_synced(
-            self, "s4_crater", "GROUND IMPACT AUDIT",
+        play_spatial_callouts(
+            self, "s4_crater", [0.0, -1.0, 0],
             [
                 ("PEAK THRUST", "35.29 MN", BRAND["text_primary"]),
                 ("SHOE AREA", "0.04 m²", BRAND["accent"]),
                 ("FLOOR PRESSURE", "882 MPa", BRAND["danger"]),
-                ("ASPHALT (20 MPa)", "44× FAILURE", BRAND["warning"]),
+                ("ASPHALT LIMIT", "44× FAILURE", BRAND["warning"]),
             ],
             BRAND["danger"],
         )
@@ -126,12 +133,11 @@ class CraterRailHUD(Scene):
 
 class ExosuitRailHUD(Scene):
     def construct(self):
-        play_pill_synced(
-            self, "s5_exosuit", "CNT NANOSUIT AUDIT",
+        play_spatial_callouts(
+            self, "s5_exosuit", [0.0, 0.6, 0],
             [
-                ("MATERIAL", "CARBON NANOTUBE", BRAND["accent"]),
-                ("TENSILE LIMIT", "63 GPa  [PASS]", "#22C55E"),
-                ("ORGANS @ 60k G", "59,964 G  [FAIL]", BRAND["danger"]),
+                ("CNT EXOSUIT", "63 GPa [PASS]", "#22C55E"),
+                ("ORGANS @ 60k G", "59,964 G [FAIL]", BRAND["danger"]),
                 ("FAILURE MODE", "G-LOAD LIQUEFACTION", BRAND["warning"]),
             ],
             BRAND["accent"],
@@ -140,12 +146,12 @@ class ExosuitRailHUD(Scene):
 
 class VerdictRailHUD(Scene):
     def construct(self):
-        play_pill_synced(
-            self, "s7_verdict", "SIXFOLD AUDIT",
+        play_spatial_callouts(
+            self, "s7_verdict", [-0.4, 0.2, 0],
             [
                 ("STROKE POWER", "6.05 GIGAWATTS", BRAND["warning"]),
                 ("SLEEPING BUFF", "LITERAL NAP = OP", "#22C55E"),
-                ("STAPP RAIL (46 G)", "129.8 METERS", BRAND["accent"]),
+                ("STAPP RAIL", "129.8 METERS", BRAND["accent"]),
                 ("CLASSIFICATION", "BIO-ROCKET ENGINE", BRAND["danger"]),
             ],
             BRAND["warning"],
@@ -154,10 +160,10 @@ class VerdictRailHUD(Scene):
 
 class BridgeRailHUD(Scene):
     def construct(self):
-        play_pill_synced(
-            self, "s8_bridge", "NEXT EPISODE AUDIT",
+        play_spatial_callouts(
+            self, "s8_bridge", [-0.3, 0.3, 0],
             [
-                ("SUBJECT", "GOJO'S INFINITY", BRAND["accent"]),
+                ("NEXT AUDIT", "GOJO'S INFINITY", BRAND["accent"]),
                 ("MATH MODEL", "lim (d -> 0)", BRAND["text_primary"]),
                 ("PARADOX", "ACHILLES & TORTOISE", BRAND["warning"]),
                 ("QUESTION", "CAN SPACE STOP YOU?", "#22C55E"),
