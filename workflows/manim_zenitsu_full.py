@@ -16,8 +16,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from brand_tokens import BRAND, assert_in_safe_zone, fit_in_safe_zone
 from manim_zenitsu_hud import GaugeBar
 
-config.pixel_width = 1520
-config.pixel_height = 856
+config.pixel_width = 1920
+config.pixel_height = 1080
 config.frame_rate = 24
 
 

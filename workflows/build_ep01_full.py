@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """
 Build Episode 01 ("What Happens If a Human Tries Thunderclap & Flash?")
-Features:
-  - User's 4-expression anime avatar grid (user_explaining, user_shocked, user_deadpan, user_thinking)
-  - Phrase-level VO-to-Manim timestamp sync (each HUD row reveals as narrator speaks it)
-  - Energetic Kokoro-82M cadence + 120 BPM dark-synth bed + sidechain ducking + procedural SFX + 3 meme beats
-  - Automated Hydrogen Pre-Flight QA Gate (<=3.5s anime cuts, <=35% anime motion, muted, semantic lock)
+Hydrogen Full-Bleed 1920x1080 Cinema Pipeline:
+  - 100% Full-Bleed 1920x1080 Visual Stage (Veo AI + L->R Anime Montages + 1080p Manim Proofs)
+  - Zero-Loop Slow-Mo for Veo clips + Gemini sparkle removal (5% crop + delogo)
+  - Strict 1-Directional Left-to-Right (L->R) Motion Continuity across all shots
+  - Compact Top-Right Glass Telemetry Pill (<=12% footprint, VO-synced)
+  - Selective 168x168 Animated Techwear Avatar at (48, 792) (hidden on pure Manim proofs)
 """
 
 import json
@@ -16,7 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from audio_engine import build_audio_tracks, master_video_audio
-from compositor import build_obsidian_canvas_png, composite_shot
+from compositor import composite_shot
 from pre_flight_qa import run_preflight
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -24,7 +25,6 @@ EP_DIR = ROOT / "01-flagship-ip-channel" / "episodes" / "ep-01"
 REFS = EP_DIR / "refs"
 AVATAR_DIR = ROOT / "01-flagship-ip-channel" / "_templates" / "avatar"
 
-# Each phrase: (text, kokoro_speed, sfx_name_or_None, cut_music_bool)
 SHOTS_SPEC = [
     {
         "id": "s1_hook",
@@ -35,12 +35,12 @@ SHOTS_SPEC = [
             ("And even an indestructible carbon-nanotube nanosuit still kills you... so how does ONE character pull this off asleep?", 1.14, "ui_click", False),
         ],
         "pad": 0.30,
-        "mode": "pip_rail",
+        "is_veo": True,
         "is_anime_clip": False,
         "has_gore": False,
         "topic_tags": ["mach1", "burn", "skin", "hook", "nanosuit"],
         "visual_tags": ["mach1", "burn", "silhouette", "hook"],
-        "viewport": REFS / "ai_mach1_burn.mp4",
+        "viewport": REFS / "veo_mach1_ltr_clean.mp4",
         "hud": ("manim_zenitsu_rail.py", "HookRailHUD", True),
         "avatar": AVATAR_DIR / "user_thinking.gif",
         "desaturate": False,
@@ -54,13 +54,13 @@ SHOTS_SPEC = [
             ("Run the real physics, and every single frame is impossible.", 1.06, "thud", True),
         ],
         "pad": 0.30,
-        "mode": "pip_rail",
+        "is_veo": False,
         "is_anime_clip": True,
         "max_motion_sec": 3.2,
         "has_gore": False,
         "topic_tags": ["zenitsu", "crouch", "mach1"],
         "visual_tags": ["zenitsu", "crouch", "sword"],
-        "viewport": REFS / "montage_reveal.mp4",
+        "viewport": REFS / "montage_reveal_ltr.mp4",
         "hud": ("manim_zenitsu_rail.py", "RevealRailHUD", True),
         "avatar": AVATAR_DIR / "user_deadpan.gif",
         "desaturate": True,
@@ -72,14 +72,14 @@ SHOTS_SPEC = [
             ("That is fifty-nine thousand nine hundred sixty-four Gs, lasting zero point five eight milliseconds.", 1.12, "sub_drop", False),
         ],
         "pad": 0.30,
-        "mode": "manim_full",
+        "is_veo": False,
         "is_anime_clip": False,
         "has_gore": False,
         "topic_tags": ["kinematics", "gs", "acceleration"],
         "visual_tags": ["kinematics", "gs", "manim"],
         "viewport": None,
         "hud": ("manim_zenitsu_full.py", "ZenitsuKinematicsProof", False),
-        "avatar": AVATAR_DIR / "user_thinking.gif",
+        "avatar": None,
         "desaturate": False,
     },
     {
@@ -90,7 +90,7 @@ SHOTS_SPEC = [
             ("Congratulations—you just invented a sword-wielding human smoothie.", 1.03, "thud", True),
         ],
         "pad": 0.30,
-        "mode": "manim_full",
+        "is_veo": False,
         "is_anime_clip": False,
         "has_gore": False,
         "topic_tags": ["force", "achilles", "tibia"],
@@ -109,15 +109,15 @@ SHOTS_SPEC = [
             ("That is forty-four times asphalt's limit—he detonates a crater.", 1.12, "ui_click", False),
         ],
         "pad": 0.30,
-        "mode": "pip_rail",
+        "is_veo": True,
         "is_anime_clip": False,
         "has_gore": False,
         "topic_tags": ["crater", "impact", "floor", "zenitsu"],
         "visual_tags": ["zenitsu", "impact", "tatami", "crater"],
-        "viewport": REFS / "ai_crater_detonation.mp4",
+        "viewport": REFS / "veo_crater_clean.mp4",
         "hud": ("manim_zenitsu_rail.py", "CraterRailHUD", True),
         "avatar": AVATAR_DIR / "user_explaining.gif",
-        "desaturate": True,
+        "desaturate": False,
     },
     {
         "id": "s5_exosuit",
@@ -128,12 +128,12 @@ SHOTS_SPEC = [
             ("Your brain and heart instantly liquefy against your own skull.", 1.06, "thud", True),
         ],
         "pad": 0.30,
-        "mode": "pip_rail",
+        "is_veo": True,
         "is_anime_clip": False,
         "has_gore": False,
         "topic_tags": ["nanosuit", "exosuit", "organs", "cnt"],
         "visual_tags": ["nanosuit", "exosuit", "cnt", "organs"],
-        "viewport": REFS / "ai_cnt_nanosuit.mp4",
+        "viewport": REFS / "veo_cnt_nanosuit_clean.mp4",
         "hud": ("manim_zenitsu_rail.py", "ExosuitRailHUD", True),
         "avatar": AVATAR_DIR / "user_shocked.gif",
         "desaturate": False,
@@ -145,14 +145,14 @@ SHOTS_SPEC = [
             ("At John Stapp's forty-six G survival limit, you need a one-hundred-thirty-meter electromagnetic rail—and six hundred sixty-six meters for a fighter pilot's nine-G limit.", 1.14, "ui_click", False),
         ],
         "pad": 0.30,
-        "mode": "manim_full",
+        "is_veo": False,
         "is_anime_clip": False,
         "has_gore": False,
         "topic_tags": ["rail", "stapp", "engineering"],
         "visual_tags": ["rail", "stapp", "manim"],
         "viewport": None,
         "hud": ("manim_zenitsu_full.py", "ZenitsuLaunchRailProof", False),
-        "avatar": AVATAR_DIR / "user_explaining.gif",
+        "avatar": None,
         "desaturate": False,
     },
     {
@@ -164,13 +164,13 @@ SHOTS_SPEC = [
             ("...inside a body denser than solid titanium.", 1.14, "ui_click", False),
         ],
         "pad": 0.30,
-        "mode": "pip_rail",
+        "is_veo": False,
         "is_anime_clip": True,
         "max_motion_sec": 3.2,
         "has_gore": False,
         "topic_tags": ["sixfold", "verdict", "zenitsu"],
         "visual_tags": ["zenitsu", "sixfold", "lightning"],
-        "viewport": REFS / "montage_sixfold.mp4",
+        "viewport": REFS / "montage_sixfold_ltr.mp4",
         "hud": ("manim_zenitsu_rail.py", "VerdictRailHUD", True),
         "avatar": AVATAR_DIR / "user_deadpan.gif",
         "desaturate": True,
@@ -184,13 +184,13 @@ SHOTS_SPEC = [
             ("...and the real calculus behind Gojo's Infinity.", 1.10, "sub_drop", False),
         ],
         "pad": 0.55,
-        "mode": "pip_rail",
+        "is_veo": False,
         "is_anime_clip": True,
         "max_motion_sec": 3.0,
         "has_gore": False,
         "topic_tags": ["bridge", "zenitsu", "next"],
         "visual_tags": ["zenitsu", "closeup", "bridge"],
-        "viewport": REFS / "clip5_s1e17_breath_closeup.mp4",
+        "viewport": REFS / "clip5_full_1080p.mp4",
         "hud": ("manim_zenitsu_rail.py", "BridgeRailHUD", True),
         "avatar": AVATAR_DIR / "user_thinking.gif",
         "desaturate": True,
@@ -210,18 +210,14 @@ def render_manim(script_name: str, scene_name: str, transparent: bool, media_dir
     subprocess.run(cmd, check=True, env=env)
     ext = "mov" if transparent else "mp4"
     stem = Path(script_name).stem
-    res_dir = "920p24" if script_name == "manim_zenitsu_rail.py" else "856p24"
-    return media_dir / "videos" / stem / res_dir / f"{scene_name}.{ext}"
+    return media_dir / "videos" / stem / "1080p24" / f"{scene_name}.{ext}"
 
 
 def main() -> None:
-    cache = EP_DIR / ".cache_ep01_v3"
+    cache = EP_DIR / ".cache_ep01_v4"
     cache.mkdir(parents=True, exist_ok=True)
     final_mp4 = EP_DIR / "final" / "ep01_thunderclap_final.mp4"
     final_mp4.parent.mkdir(parents=True, exist_ok=True)
-
-    canvas_png = cache / "obsidian_canvas.png"
-    build_obsidian_canvas_png(canvas_png)
 
     vo_wav = cache / "ep01_vo.wav"
     bed_wav = cache / "ep01_bed.wav"
@@ -244,15 +240,13 @@ def main() -> None:
 
         out_clip = cache / f"{shot['id']}_comp.mp4"
         composite_shot(
-            canvas_png=canvas_png,
             viewport_media=vp_media,
             hud_alpha_mov=hud_mov,
-            narrator_png=shot["avatar"],
+            avatar_gif=shot["avatar"],
             out_mp4=out_clip,
             dur_sec=dur,
-            desaturate_pip=shot["desaturate"],
-            mode=shot["mode"],
-            max_motion_sec=shot.get("max_motion_sec"),
+            desaturate_bg=shot["desaturate"],
+            is_veo=shot["is_veo"],
         )
         comp_clips.append(out_clip)
 
@@ -263,14 +257,14 @@ def main() -> None:
 
     master_video_audio(silent_mp4, vo_wav, bed_wav, final_mp4)
 
-    # Verify late-frame of Shot 1, Shot 5 (Nanosuit), and Shot 7 (Deadpan Meme) so all 4 rows are visible
+    # Verify Shot 1 (Veo Mach-1 L->R + pill), Shot 5 (Veo Crater), Shot 6 (Veo CNT Nanosuit)
     t_s1 = durations[0] - 0.8
-    t_s5 = sum(durations[:5]) - 0.8
-    t_s7 = sum(durations[:7]) - 0.8
-    for idx, t in enumerate([t_s1, t_s5, t_s7], start=1):
+    t_s4 = sum(durations[:5]) - 0.8
+    t_s5 = sum(durations[:6]) - 0.8
+    for idx, t in enumerate([t_s1, t_s4, t_s5], start=1):
         subprocess.run(["ffmpeg", "-y", "-ss", f"{t:.2f}", "-i", str(final_mp4), "-vframes", "1", str(cache / f"verify_{idx}.png")], check=True, capture_output=True)
 
-    print(f"[DONE] Episode 01 v3 ({sum(durations):.2f}s) -> {final_mp4}")
+    print(f"[DONE] Episode 01 Full-Bleed Cinema ({sum(durations):.2f}s) -> {final_mp4}")
 
 
 if __name__ == "__main__":
