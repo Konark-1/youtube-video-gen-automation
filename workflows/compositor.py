@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """
-4-Layer Obsidian Telemetry Compositor (Zero Frankenstein Edits):
-  Layer 0: Persistent 1920x1080 #0B0E14 canvas + 40px #263042 engineering grid + top/bottom telemetry bars
-  Layer 1: 1520x855 Media Viewport (graded anime PiP / Veo / Manim) + transparent Manim RGBA HUD overlay
-  Layer 2: Fixed bottom-left DreamShaper-8 Anime Narrator Dock (never teleports)
-  Layer 3: Global LUT + 3% film grain (noise=alls=4:allf=t+u) + -14 LUFS audio master
+4-Layer Obsidian Telemetry Compositor (Zero Header Text, Non-Colliding Split-Rail Layout):
+  Layer 0: Persistent 1920x1080 #0B0F17 canvas + 40px #263244 engineering grid (zero header text)
+  Layer 1:
+    - mode='pip_rail': 1152x648 inset viewport (x=64,y=96) with <=3.5s motion cap + 600x920 right-rail Manim HUD (x=1256,y=96)
+    - mode='manim_full': 1520x856 full Manim physics proof (x=200,y=110)
+  Layer 2: Fixed bottom-left 240x240 Anime Narrator Dock (never overlaps viewport or HUD)
+  Layer 3: Global contrast/color glue + unified 3% film grain + bt709
 """
 
 import subprocess
@@ -12,18 +14,12 @@ from pathlib import Path
 from brand_tokens import BRAND
 
 
-def build_obsidian_canvas_png(out_png: Path, ep_label: str = "EP-01 // FORENSIC ANIME SCIENCE", metric_label: str = "THUNDERCLAP & FLASH // MACH 1 AUDIT") -> None:
-    """Generate the persistent Layer-0 Obsidian Telemetry background frame via FFmpeg."""
+def build_obsidian_canvas_png(out_png: Path) -> None:
+    """Generate the persistent Layer-0 Obsidian Telemetry background frame via FFmpeg (zero header text)."""
     out_png.parent.mkdir(parents=True, exist_ok=True)
-    font = BRAND["font_file_win"]
     vf = (
         f"color=c={BRAND['bg_canvas']}:s=1920x1080:d=1,"
-        f"drawgrid=w=40:h=40:t=1:c={BRAND['border']}@0.35,"
-        f"drawbox=x=0:y=0:w=1920:h=64:color={BRAND['surface']}@0.92:t=fill,"
-        f"drawbox=x=0:y=1016:w=1920:h=64:color={BRAND['surface']}@0.92:t=fill,"
-        f"drawbox=x=140:y=88:w=1520:h=856:color={BRAND['border']}@1.0:t=2,"
-        f"drawtext=fontfile='{font}':text='{ep_label}':x=56:y=22:fontsize=22:fontcolor={BRAND['accent']},"
-        f"drawtext=fontfile='{font}':text='{metric_label}':x=1320:y=22:fontsize=22:fontcolor={BRAND['warning']}"
+        f"drawgrid=w=40:h=40:t=1:c={BRAND['border']}@0.35"
     )
     subprocess.run(["ffmpeg", "-y", "-f", "lavfi", "-i", vf, "-vframes", "1", str(out_png)], check=True, capture_output=True)
 
@@ -36,32 +32,49 @@ def composite_shot(
     out_mp4: Path,
     dur_sec: float = 5.0,
     desaturate_pip: bool = True,
+    mode: str = "pip_rail",
+    max_motion_sec: float | None = 3.2,
 ) -> None:
     """Composite all 4 layers + global grade & 3% film grain into a uniform 1080p 24fps bt709 clip."""
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
+    is_image = viewport_media.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp"}
+
     inputs = ["-loop", "1", "-t", f"{dur_sec:.3f}", "-i", str(canvas_png)]
-    if desaturate_pip:
-        inputs += ["-stream_loop", "-1", "-t", f"{dur_sec:.3f}", "-i", str(viewport_media)]
+    if is_image:
+        inputs += ["-loop", "1", "-t", f"{dur_sec:.3f}", "-i", str(viewport_media)]
+    elif mode == "pip_rail" and max_motion_sec is not None:
+        inputs += ["-t", f"{max_motion_sec:.3f}", "-i", str(viewport_media)]
     else:
         inputs += ["-i", str(viewport_media)]
     inputs += ["-loop", "1", "-t", f"{dur_sec:.3f}", "-i", str(narrator_png)]
 
-    sat = "0.88" if desaturate_pip else "1.00"
-    vp_pad = "" if desaturate_pip else ",tpad=stop_mode=clone:stop_duration=60"
+    sat = "0.86" if desaturate_pip else "1.00"
+    if mode == "pip_rail":
+        vp_w, vp_h, vp_x, vp_y = 1152, 648, 64, 96
+        av_x, av_y = 64, 776
+        hud_x, hud_y, hud_w, hud_h = 1256, 96, 600, 920
+        vp_pad = "" if is_image else ",tpad=stop_mode=clone:stop_duration=60"
+        border = f"drawbox=x=0:y=0:w={vp_w}:h={vp_h}:color={BRAND['border']}@1.0:t=3,"
+    else:
+        vp_w, vp_h, vp_x, vp_y = 1520, 856, 200, 110
+        av_x, av_y = 44, 740
+        hud_x, hud_y, hud_w, hud_h = vp_x, vp_y, vp_w, vp_h
+        vp_pad = ",tpad=stop_mode=clone:stop_duration=60"
+        border = f"drawbox=x=0:y=0:w={vp_w}:h={vp_h}:color={BRAND['border']}@1.0:t=2,"
+
     fc = [
-        f"[1:v]scale=1520:856:flags=lanczos,eq=saturation={sat}{vp_pad},setsar=1[vp]",
-        "[0:v][vp]overlay=x=140:y=88:shortest=1[l1]",
+        f"[1:v]scale={vp_w}:{vp_h}:flags=lanczos,eq=saturation={sat},{border}setsar=1{vp_pad}[vp]",
+        f"[0:v][vp]overlay=x={vp_x}:y={vp_y}:shortest=1[l1]",
         f"[2:v]scale=240:240:flags=lanczos,drawbox=x=0:y=0:w=240:h=240:color={BRAND['accent']}@0.9:t=3[av]",
     ]
     if hud_alpha_mov and hud_alpha_mov.exists():
         inputs += ["-i", str(hud_alpha_mov)]
-        fc.append("[3:v]scale=1520:856:flags=lanczos,tpad=stop_mode=clone:stop_duration=60[hud]")
-        fc.append("[l1][hud]overlay=x=140:y=88:shortest=1[l1h]")
-        fc.append("[l1h][av]overlay=x=44:y=740:shortest=1[l2]")
+        fc.append(f"[3:v]scale={hud_w}:{hud_h}:flags=lanczos,tpad=stop_mode=clone:stop_duration=60[hud]")
+        fc.append(f"[l1][hud]overlay=x={hud_x}:y={hud_y}:shortest=1[l1h]")
+        fc.append(f"[l1h][av]overlay=x={av_x}:y={av_y}:shortest=1[l2]")
     else:
-        fc.append("[l1][av]overlay=x=44:y=740:shortest=1[l2]")
+        fc.append(f"[l1][av]overlay=x={av_x}:y={av_y}:shortest=1[l2]")
 
-    # Layer 3: Global contrast/color glue + unified 3% film grain + bt709
     fc.append(
         "[l2]eq=contrast=1.04:brightness=-0.01,"
         "colorbalance=bs=0.03:rs=-0.02,"
@@ -82,4 +95,4 @@ def composite_shot(
         ],
         check=True,
     )
-    print(f"[COMP] Composited 4-layer shot -> {out_mp4.name}")
+    print(f"[COMP] Composited 4-layer ({mode}) -> {out_mp4.name}")
