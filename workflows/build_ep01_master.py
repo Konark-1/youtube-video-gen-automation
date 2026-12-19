@@ -166,7 +166,7 @@ SHOTS_SPEC = [
         "phrases": [
             ("His legs generate 35.29 Meganewtons—six thousand times an Achilles tendon.", 1.18, "sub_drop", False),
         ],
-        "pad": 0.20,
+        "pad": 0.05,
         "is_veo": False, "is_anime_clip": False, "has_gore": False,
         "topic_tags": ["force", "achilles"], "visual_tags": ["force", "manim"],
         "viewport": None,
@@ -177,8 +177,9 @@ SHOTS_SPEC = [
         "id": "s3_force_impact",
         "phrases": [
             ("He exceeds human structural limits by over six thousand times—every bone and tendon liquefies instantly.", 1.12, "ui_click", False),
+            ("In half a millisecond, solid bone turns into high-pressure paste.", 1.25, "sub_drop", False),
         ],
-        "pad": 0.25,
+        "pad": 0.05,
         "is_veo": True, "is_anime_clip": False, "has_gore": False,
         "topic_tags": ["force", "crater"], "visual_tags": ["force", "crater"],
         "viewport": REFS / "veo_crater_clean.mp4",
@@ -814,7 +815,7 @@ def render_manim(script_name: str, scene_name: str, transparent: bool, media_dir
 def main() -> None:
     cache = EP_DIR / ".cache_ep01_master"
     cache.mkdir(parents=True, exist_ok=True)
-    final_mp4 = EP_DIR / "final" / "ep01_master_v4_monetized.mp4"
+    final_mp4 = EP_DIR / "final" / "ep01_master_v5_monetized.mp4"
     final_mp4.parent.mkdir(parents=True, exist_ok=True)
 
     vo_wav = cache / "ep01_vo.wav"

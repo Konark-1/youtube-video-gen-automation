@@ -102,9 +102,16 @@ def composite_shot(
         if dur_sec > src_dur and src_dur > 0.1:
             factor = dur_sec / src_dur
             bg_filters.append(f"setpts={factor:.6f}*PTS")
-    elif not is_image and hud_alpha_mov is None and dur_sec > src_dur:
-        # Manim full-screen proofs only: hold final diagram frame cleanly
-        bg_filters.append("tpad=stop_mode=clone:stop_duration=20")
+    elif not is_image and dur_sec > src_dur and src_dur > 0.1:
+        factor = dur_sec / src_dur
+        if hud_alpha_mov is None:
+            # Manim full-screen proofs: hold final diagram frame cleanly
+            bg_filters.append("tpad=stop_mode=clone:stop_duration=20")
+        elif viewport_media.name.startswith("hf_") or factor <= 1.18:
+            # HyperFrames 3D renders & slight timing trims: smooth linear retiming
+            bg_filters.append(f"setpts={factor:.6f}*PTS")
+        else:
+            bg_filters.append("tpad=stop_mode=clone:stop_duration=20")
 
     bg_filters.append("fps=24,setsar=1")
     fc = [f"[0:v]{','.join(bg_filters)}[base]"]
