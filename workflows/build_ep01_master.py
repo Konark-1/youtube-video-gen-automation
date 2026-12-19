@@ -176,9 +176,9 @@ SHOTS_SPEC = [
     {
         "id": "s3_force_impact",
         "phrases": [
-            ("He exceeds human structural limits by over six thousand times.", 1.14, "ui_click", False),
+            ("He exceeds human structural limits by over six thousand times—every bone and tendon liquefies instantly.", 1.12, "ui_click", False),
         ],
-        "pad": 0.20,
+        "pad": 0.25,
         "is_veo": True, "is_anime_clip": False, "has_gore": False,
         "topic_tags": ["force", "crater"], "visual_tags": ["force", "crater"],
         "viewport": REFS / "veo_crater_clean.mp4",
@@ -188,9 +188,9 @@ SHOTS_SPEC = [
     {
         "id": "s3b_human_smoothie",
         "phrases": [
-            ("Congratulations—you just invented a sword-wielding human smoothie.", 1.10, "thud", True),
+            ("Congratulations—you just invented a sword-wielding human smoothie.", 1.12, "thud", True),
         ],
-        "pad": 0.25,
+        "pad": 0.20,
         "is_veo": False, "is_anime_clip": False, "has_gore": False,
         "topic_tags": ["smoothie", "comedy"], "visual_tags": ["smoothie", "comedy"],
         "viewport": REFS / "smoothie_blender.mp4",
@@ -338,21 +338,20 @@ SHOTS_SPEC = [
     {
         "id": "s9_katana_tameshigiri",
         "phrases": [
-            ("Now let us audit the weapon in his hand—the Nichirin katana.", 1.16, "ui_click", False),
             ("Traditional Japanese katanas use folded Tamahagane steel to slice bamboo at thirty meters per second—not survive Mach three.", 1.16, "sub_drop", False),
         ],
         "pad": 0.20,
         "is_veo": False, "is_anime_clip": False, "has_gore": False,
         "topic_tags": ["katana", "bamboo"], "visual_tags": ["katana", "bamboo"],
-        "viewport": REFS / "samurai_tameshigiri.mp4",
+        "viewport": REFS / "samurai_tameshigiri_cut.mp4",
         "hud": ("manim_zenitsu_rail.py", "TameshigiriRailHUD", True),
         "avatar": AVATAR_DIR / "user_explaining.gif", "desaturate": False,
     },
     {
         "id": "s9_katana_shear",
         "phrases": [
-            ("If the edge stays aligned within zero point one degrees, drag is just four hundred newtons.", 1.15, "ui_click", False),
-            ("But during a blindfolded draw, a half-degree tilt turns the flat into a supersonic air brake—snapping the tang in 1.2 milliseconds.", 1.15, "thud", True),
+            ("If the edge stays aligned within zero point one degrees, drag is just four hundred newtons.", 1.14, "ui_click", False),
+            ("But during a blindfolded draw, a half-degree tilt turns the flat into a supersonic air brake—snapping the tang in 1.2 milliseconds.", 1.14, "thud", True),
         ],
         "pad": 0.25,
         "is_veo": False, "is_anime_clip": False, "has_gore": False,
@@ -376,8 +375,8 @@ SHOTS_SPEC = [
     {
         "id": "s9_nichirin_heat",
         "phrases": [
-            ("A razor katana relies on a hard martensite lattice rated at sixty-two Rockwell C.", 1.16, "ui_click", False),
-            ("Heat carbon steel past 727 Celsius, and Mach three friction anneals that edge into soft putty.", 1.15, "sub_drop", False),
+            ("A razor katana relies on a hard martensite lattice rated at sixty-two Rockwell C.", 1.14, "ui_click", False),
+            ("Heat carbon steel past 727 Celsius, and Mach three friction anneals that edge into soft putty.", 1.14, "sub_drop", False),
         ],
         "pad": 0.25,
         "is_veo": False, "is_anime_clip": False, "has_gore": False,
@@ -389,15 +388,15 @@ SHOTS_SPEC = [
     {
         "id": "s9_nichirin_sparks",
         "phrases": [
-            ("Those golden sparks trailing his swing are superheated iron oxidizing above 1,300 Celsius.", 1.16, "thud", True),
-            ("Only single-crystal nickel superalloys survive that thermal shock.", 1.16, "ui_click", False),
+            ("Those golden sparks are superheated iron oxidizing past 1,300 Celsius.", 1.18, "thud", True),
+            ("Only single-crystal nickel superalloys survive that shock.", 1.18, "ui_click", False),
         ],
         "pad": 0.20,
-        "is_veo": True, "is_anime_clip": False, "has_gore": False,
+        "is_veo": False, "is_anime_clip": True, "max_motion_sec": 3.2, "has_gore": False,
         "topic_tags": ["sparks", "thermal"], "visual_tags": ["sparks", "thermal"],
-        "viewport": REFS / "ai_mach1_burn.mp4",
+        "viewport": REFS / "montage_sparks_ltr.mp4",
         "hud": ("manim_zenitsu_rail.py", "ThermalRailHUD", True),
-        "avatar": AVATAR_DIR / "user_shocked.gif", "desaturate": False,
+        "avatar": AVATAR_DIR / "user_shocked.gif", "desaturate": True,
     },
     # --- ACT 5: SUPERSONIC RESPIRATION CRISIS ---
     {
@@ -421,6 +420,20 @@ SHOTS_SPEC = [
         "viewport": None,
         "hud": ("manim_zenitsu_full.py", "AlveoliBarotraumaProof", False),
         "avatar": None, "desaturate": False,
+    },
+    {
+        "id": "s10_city_shockwave",
+        "phrases": [
+            ("Even outside a wooden room, a Mach one pressure wall sweeping down a city street shatters every window in its path.", 1.12, "sub_drop", False),
+            ("At six hundred kilopascals during Mach three Sixfold, the shock front packs more force than a commercial demolition blast.", 1.12, "ui_click", False),
+            ("Cars, streetlamps, and storefronts experience an instantaneous lateral hammer blow before any sound even arrives.", 1.12, "ui_click", False),
+        ],
+        "pad": 0.25,
+        "is_veo": False, "is_anime_clip": False, "has_gore": False,
+        "topic_tags": ["city", "shockwave"], "visual_tags": ["city", "shockwave"],
+        "viewport": REFS / "hf_city_shockwave.mp4",
+        "hud": ("manim_zenitsu_rail.py", "TatamiBoomRailHUD", True),
+        "avatar": AVATAR_DIR / "user_shocked.gif", "desaturate": False,
     },
     {
         "id": "s10_breath_closeup",
@@ -486,6 +499,31 @@ SHOTS_SPEC = [
         "avatar": AVATAR_DIR / "user_explaining.gif", "desaturate": False,
     },
     {
+        "id": "s10_olympic_pool_detail",
+        "phrases": [
+            ("To put 289,000 liters per second into human perspective, a world-class marathoner moves just three liters per second.", 1.14, "ui_click", False),
+            ("Zenitsu would have to inhale ninety-six thousand times faster than an Olympic athlete just to feed his calves aerobically.", 1.14, "sub_drop", False),
+        ],
+        "pad": 0.25,
+        "is_veo": False, "is_anime_clip": False, "has_gore": False,
+        "topic_tags": ["pool", "atp"], "visual_tags": ["pool", "atp"],
+        "viewport": REFS / "hoover_dam_ref.jpg",
+        "hud": ("manim_zenitsu_rail.py", "OlympicPoolHUD", True),
+        "avatar": AVATAR_DIR / "user_explaining.gif", "desaturate": False,
+    },
+    {
+        "id": "s10_atp_burn",
+        "phrases": [
+            ("Your muscle cells would need to burn through every stored molecule of ATP and phosphocreatine inside half a millisecond.", 1.14, "ui_click", False),
+        ],
+        "pad": 0.25,
+        "is_veo": False, "is_anime_clip": False, "has_gore": False,
+        "topic_tags": ["atp", "maglev"], "visual_tags": ["atp", "maglev"],
+        "viewport": REFS / "maglev_rail_ref.jpg",
+        "hud": ("manim_zenitsu_rail.py", "OlympicPoolHUD", True),
+        "avatar": AVATAR_DIR / "user_deadpan.gif", "desaturate": False,
+    },
+    {
         "id": "s10_anaerobic_sprint",
         "phrases": [
             ("That proves Thunderclap and Flash must be 100 percent anaerobic detonation—not oxygen.", 1.15, "thud", True),
@@ -525,7 +563,7 @@ SHOTS_SPEC = [
         "id": "s11_emals_carrier",
         "phrases": [
             ("Compare that to the US Navy's nuclear-powered EMALS electromagnetic carrier catapult.", 1.15, "ui_click", False),
-            ("Even on a one-hundred-meter track, EMALS caps at seventy meters per second and six Gs.", 1.14, "sub_drop", False),
+            ("Even on a one-hundred-meter track, EMALS caps at seventy meters per second and six Gs so the pilot stays conscious.", 1.15, "sub_drop", False),
         ],
         "pad": 0.25,
         "is_veo": False, "is_anime_clip": False, "has_gore": False,
@@ -537,9 +575,9 @@ SHOTS_SPEC = [
     {
         "id": "s11_emals_vs_maglev",
         "phrases": [
-            ("Zenitsu beats a carrier catapult by five hundred percent in velocity using one thousandth the runway.", 1.15, "thud", True),
+            ("Zenitsu beats a nuclear carrier catapult by five hundred percent in velocity using one thousandth the runway.", 1.14, "thud", True),
         ],
-        "pad": 0.25,
+        "pad": 0.20,
         "is_veo": False, "is_anime_clip": False, "has_gore": False,
         "topic_tags": ["rail", "maglev"], "visual_tags": ["rail", "maglev"],
         "viewport": REFS / "hf_maglev_3d.mp4",
@@ -549,8 +587,8 @@ SHOTS_SPEC = [
     {
         "id": "s11_naval_railgun",
         "phrases": [
-            ("The only machine in Zenitsu's power class is a thirty-two megajoule naval railgun firing at Mach seven.", 1.15, "sub_drop", False),
-            ("Even copper-tungsten railgun barrels gouge and melt after roughly ten shots.", 1.14, "ui_click", False),
+            ("The only machine in Zenitsu's power class is a thirty-two megajoule naval railgun firing a tungsten slug at Mach seven.", 1.15, "sub_drop", False),
+            ("Even solid copper-tungsten railgun barrels gouge and melt after roughly ten shots.", 1.15, "ui_click", False),
         ],
         "pad": 0.25,
         "is_veo": False, "is_anime_clip": False, "has_gore": False,
@@ -558,6 +596,19 @@ SHOTS_SPEC = [
         "viewport": REFS / "naval_railgun_ref.jpg",
         "hud": ("manim_zenitsu_rail.py", "NavalRailgunHUD", True),
         "avatar": AVATAR_DIR / "user_shocked.gif", "desaturate": False,
+    },
+    {
+        "id": "s11_naval_ship_3d",
+        "phrases": [
+            ("Unlike a battleship railgun, Zenitsu has zero external power plant, zero liquid cooling, and zero replaceable copper rails.", 1.12, "ui_click", False),
+            ("He compresses one tenth of a battleship railgun's muzzle energy into two human calf muscles inside half a millisecond.", 1.12, "sub_drop", False),
+        ],
+        "pad": 0.25,
+        "is_veo": False, "is_anime_clip": False, "has_gore": False,
+        "topic_tags": ["ship", "railgun"], "visual_tags": ["ship", "railgun"],
+        "viewport": REFS / "hf_naval_ship.mp4",
+        "hud": ("manim_zenitsu_rail.py", "NavalRailgunHUD", True),
+        "avatar": AVATAR_DIR / "user_deadpan.gif", "desaturate": False,
     },
     {
         "id": "s11_railgun_heat",
@@ -585,6 +636,124 @@ SHOTS_SPEC = [
         "viewport": REFS / "montage_forest_ltr.mp4",
         "hud": ("manim_zenitsu_rail.py", "VerdictRailHUD", True),
         "avatar": AVATAR_DIR / "user_deadpan.gif", "desaturate": True,
+    },
+    # --- ACT 7: HOW REAL ENGINEERING SURVIVES MACH 1+ ---
+    {
+        "id": "s12_heatshield_city",
+        "phrases": [
+            ("So how do real aerospace engineers survive Mach one to Mach three without vaporizing?", 1.12, "ui_click", False),
+            ("They never expose bare skin or unshielded steel to an eighty-six-degree stagnation shockwave.", 1.12, "sub_drop", False),
+            ("Supersonic aircraft use titanium leading edges and active boundary-layer cooling to shed heat.", 1.12, "ui_click", False),
+        ],
+        "pad": 0.25,
+        "is_veo": False, "is_anime_clip": False, "has_gore": False,
+        "topic_tags": ["aerospace", "city"], "visual_tags": ["aerospace", "city"],
+        "viewport": REFS / "hf_city_shockwave.mp4",
+        "hud": ("manim_zenitsu_rail.py", "ThermalRailHUD", True),
+        "avatar": AVATAR_DIR / "user_explaining.gif", "desaturate": False,
+    },
+    {
+        "id": "s12_gsuit_pilots",
+        "phrases": [
+            ("Even with a titanium shell, human organs still need pressurized G-suits and reclined seats.", 1.15, "ui_click", False),
+            ("At sixty thousand Gs, no harness stops your brain from slamming against your skull.", 1.15, "thud", True),
+        ],
+        "pad": 0.25,
+        "is_veo": False, "is_anime_clip": False, "has_gore": False,
+        "topic_tags": ["stapp", "gsuit"], "visual_tags": ["stapp", "gsuit"],
+        "viewport": REFS / "stapp_pilot_ref.jpg",
+        "hud": ("manim_zenitsu_rail.py", "StappPilotRailHUD", True),
+        "avatar": AVATAR_DIR / "user_shocked.gif", "desaturate": False,
+    },
+    {
+        "id": "s12_nanosuit_recheck",
+        "phrases": [
+            ("That is the hard limit even a carbon-nanotube exoskeleton cannot cheat—external armor never absorbs internal inertia.", 1.12, "sub_drop", False),
+        ],
+        "pad": 0.20,
+        "is_veo": True, "is_anime_clip": False, "has_gore": False,
+        "topic_tags": ["nanosuit", "inertia"], "visual_tags": ["nanosuit", "inertia"],
+        "viewport": REFS / "veo_cnt_nanosuit_clean.mp4",
+        "hud": ("manim_zenitsu_rail.py", "ExosuitRailHUD", True),
+        "avatar": AVATAR_DIR / "user_deadpan.gif", "desaturate": False,
+    },
+    {
+        "id": "s12_vacuum_maglev",
+        "phrases": [
+            ("To make Zenitsu's dash physically survivable, you have to stretch ten centimeters into 666 meters.", 1.12, "ui_click", False),
+            ("Inside an evacuated electromagnetic maglev tube, aerodynamic drag and sonic booms drop to zero.", 1.12, "sub_drop", False),
+            ("Your internal acceleration drops to a safe nine Gs—low enough that a trained pilot stays awake.", 1.12, "ui_click", False),
+        ],
+        "pad": 0.25,
+        "is_veo": False, "is_anime_clip": False, "has_gore": False,
+        "topic_tags": ["maglev", "vacuum"], "visual_tags": ["maglev", "vacuum"],
+        "viewport": REFS / "hf_maglev_3d.mp4",
+        "hud": ("manim_zenitsu_rail.py", "LaunchRailHUD", True),
+        "avatar": AVATAR_DIR / "user_explaining.gif", "desaturate": False,
+    },
+    {
+        "id": "s12_power_grid",
+        "phrases": [
+            ("Instead of burning two calves at six gigawatts, you pull pulsed power from three Hoover Dams.", 1.15, "sub_drop", False),
+            ("Zero shattered tendons, zero cratered floors, and zero human smoothies.", 1.14, "thud", True),
+        ],
+        "pad": 0.25,
+        "is_veo": False, "is_anime_clip": False, "has_gore": False,
+        "topic_tags": ["power", "hoover"], "visual_tags": ["power", "hoover"],
+        "viewport": REFS / "hoover_dam_ref.jpg",
+        "hud": ("manim_zenitsu_rail.py", "HooverDamRailHUD", True),
+        "avatar": AVATAR_DIR / "user_deadpan.gif", "desaturate": False,
+    },
+    {
+        "id": "s12_capacitor_bank",
+        "phrases": [
+            ("Capacitor banks discharge 3.53 megajoules cleanly into superconducting coils along the track, turning lethal anime speed into clean physics.", 1.12, "ui_click", False),
+        ],
+        "pad": 0.20,
+        "is_veo": True, "is_anime_clip": False, "has_gore": False,
+        "topic_tags": ["capacitor", "crater"], "visual_tags": ["capacitor", "crater"],
+        "viewport": REFS / "veo_crater_clean.mp4",
+        "hud": ("manim_zenitsu_rail.py", "LaunchRailHUD", True),
+        "avatar": AVATAR_DIR / "user_explaining.gif", "desaturate": False,
+    },
+    {
+        "id": "s12_naval_armor",
+        "phrases": [
+            ("Replace his Tamahagane katana with a single-crystal nickel superalloy spine, and the blade finally holds.", 1.12, "ui_click", False),
+            ("Only then does Thunderclap and Flash cross from pure anime magic into real-world hypervelocity engineering.", 1.12, "sub_drop", False),
+        ],
+        "pad": 0.25,
+        "is_veo": False, "is_anime_clip": False, "has_gore": False,
+        "topic_tags": ["superalloy", "ship"], "visual_tags": ["superalloy", "ship"],
+        "viewport": REFS / "hf_naval_ship.mp4",
+        "hud": ("manim_zenitsu_rail.py", "NavalRailgunHUD", True),
+        "avatar": AVATAR_DIR / "user_explaining.gif", "desaturate": False,
+    },
+    {
+        "id": "s12_sixfold_thermal",
+        "phrases": [
+            ("And remember Sixfold—six consecutive Mach-three dashes in under a second multiplies total waste heat six times.", 1.12, "sub_drop", False),
+            ("Without liquid nitrogen cooling, even a titanium frame reaches red-hot structural fatigue before the final strike.", 1.12, "ui_click", False),
+        ],
+        "pad": 0.25,
+        "is_veo": False, "is_anime_clip": False, "has_gore": False,
+        "topic_tags": ["sixfold", "thermal"], "visual_tags": ["sixfold", "thermal"],
+        "viewport": REFS / "nichirin_blade_ref.jpg",
+        "hud": ("manim_zenitsu_rail.py", "ThermalRailHUD", True),
+        "avatar": AVATAR_DIR / "user_shocked.gif", "desaturate": False,
+    },
+    {
+        "id": "s12_sixfold_power",
+        "phrases": [
+            ("Factoring aerodynamic drag losses, six consecutive launches demand over twenty-five megajoules of stored electrical energy.", 1.12, "ui_click", False),
+            ("That puts one sleeping swordsman on par with a full warship's pulsed-power capacitor magazine.", 1.12, "thud", True),
+        ],
+        "pad": 0.25,
+        "is_veo": False, "is_anime_clip": False, "has_gore": False,
+        "topic_tags": ["sixfold", "railgun"], "visual_tags": ["sixfold", "railgun"],
+        "viewport": REFS / "naval_railgun_ref.jpg",
+        "hud": ("manim_zenitsu_rail.py", "NavalRailgunHUD", True),
+        "avatar": AVATAR_DIR / "user_deadpan.gif", "desaturate": False,
     },
     {
         "id": "s12_scorecard",
@@ -646,7 +815,7 @@ def render_manim(script_name: str, scene_name: str, transparent: bool, media_dir
 def main() -> None:
     cache = EP_DIR / ".cache_ep01_master"
     cache.mkdir(parents=True, exist_ok=True)
-    final_mp4 = EP_DIR / "final" / "ep01_master_v3.mp4"
+    final_mp4 = EP_DIR / "final" / "ep01_master_v4_monetized.mp4"
     final_mp4.parent.mkdir(parents=True, exist_ok=True)
 
     vo_wav = cache / "ep01_vo.wav"

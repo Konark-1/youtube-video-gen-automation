@@ -324,8 +324,18 @@ class NavalRailgunHUD(Scene):
 
 class SmoothieRailHUD(Scene):
     def construct(self):
+        # Draw a crisp glowing katana sword hovering directly above the smoothie jar
+        blade = Polygon(
+            [-0.95, 2.55, 0], [-0.85, 2.55, 0], [-0.82, 0.85, 0], [-0.90, 0.55, 0], [-0.98, 0.85, 0],
+            color="#E2E8F0", fill_color="#F8FAFC", fill_opacity=0.95, stroke_width=2.5
+        )
+        guard = RoundedRectangle(width=0.44, height=0.10, corner_radius=0.03, color=BRAND["warning"], fill_color=BRAND["warning"], fill_opacity=1.0).move_to([-0.90, 2.58, 0])
+        hilt = Rectangle(width=0.14, height=0.52, color=BRAND["accent"], fill_color="#1E293B", fill_opacity=1.0, stroke_width=2).move_to([-0.90, 2.89, 0])
+        sword = VGroup(blade, guard, hilt)
+        self.play(FadeIn(sword, shift=DOWN * 0.35), run_time=0.45)
+
         play_spatial_callouts(
-            self, "s3b_human_smoothie", [-1.2, -0.2, 0],
+            self, "s3b_human_smoothie", [-0.90, 0.25, 0],
             [
                 ("STRUCTURAL LOAD", "6,246x HUMAN LIMIT", BRAND["danger"]),
                 ("INTERNAL STATE", "HUMAN SMOOTHIE", BRAND["warning"]),

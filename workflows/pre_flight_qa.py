@@ -46,6 +46,9 @@ def run_preflight(shots: list[dict], durations: list[float], max_anime_cut_sec: 
         elif shot.get("viewport") is not None:
             vp = Path(shot["viewport"])
             assert vp.exists(), f"[QA FAIL] Missing viewport asset: {vp}"
+            assert vp.name not in {"ai_mach1_burn.mp4", "ai_launch_rail.mp4"}, (
+                f"[QA FAIL] Banned 2s looping AI clip used on '{shot['id']}': {vp.name}"
+            )
             if vp.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}:
                 assert dur <= 16.0, (
                     f"[QA FAIL] Static image hold too long on '{shot['id']}': {dur:.2f}s > 16.0s cap (split into multiple visuals/clips)"
