@@ -112,8 +112,8 @@
    - Burn **1:1 phrase-matched bottom-center captions** (`MarginV=95`, clearing the `80px` YouTube player bar).
 5. **Semantic Visual Lock & Content-ID Guard (`pre_flight_qa.py`):**
    - Max `<= 3.5s` per continuous anime sub-cut, `<= 35%` total anime motion across runtime, `100%` muted anime audio (`-an`), zero gore in `t < 30s`, and `topic_tags ∩ visual_tags != ∅` (e.g., Gojo teaser uses `GojoInfinityTeaser`, never Zenitsu; crater impact uses relatable Demon Slayer tatami/floor footage, not generic lava).
-6. **No Static PPT Screens > 6.0s & Mandatory Reference Visuals (`pre_flight_qa.py`):**
-   - Never hold a plain dark-navy Manim/slide screen (`viewport=None`) for more than **`6.0s`**. Longer explanations MUST cut to a visual reference (Veo clip, `L -> R` anime montage, or `L -> R` Ken Burns reference image) with transparent HUD overlays.
+6. **No Static PPT Screens > 6.0s, No Long Still Holds (> 16s) & Mandatory Reference Visuals (`pre_flight_qa.py`):**
+   - Never hold a plain dark-navy Manim/slide screen (`viewport=None`) for more than **`6.0s`**, and never hold a single still reference image (`.jpg`/`.png`) for more than **`16.0s`**. Longer explanations MUST cut across multiple reference visuals, real-world CC0 clips (e.g., tameshigiri bamboo cutting, blender smoothie gag), or HyperFrames 3D `.glb` sub-shots.
    - Whenever narration names a real-world or anime reference (e.g., Colonel John Stapp rocket sled, fighter pilot, Hoover Dam, Gojo's Infinity), show a dedicated visual of it at that exact beat.
 7. **TTS Spoken-Unit & Hook Clarity:**
    - Spell out spoken units in TTS scripts (`"miles per hour"`, `"kilopascals"`, `"G-force"`, never `"mph"`).

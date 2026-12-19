@@ -320,3 +320,27 @@ class NavalRailgunHUD(Scene):
             ],
             BRAND["warning"],
         )
+
+
+class SmoothieRailHUD(Scene):
+    def construct(self):
+        play_spatial_callouts(
+            self, "s3b_human_smoothie", [-1.2, -0.2, 0],
+            [
+                ("STRUCTURAL LOAD", "6,246x HUMAN LIMIT", BRAND["danger"]),
+                ("INTERNAL STATE", "HUMAN SMOOTHIE", BRAND["warning"]),
+            ],
+            BRAND["danger"],
+        )
+
+
+class TameshigiriRailHUD(Scene):
+    def construct(self):
+        play_spatial_callouts(
+            self, "s9_katana_tameshigiri", [-1.8, -0.3, 0],
+            [
+                ("DESIGN PURPOSE", "SLICE BAMBOO @ 30 m/s", "#22C55E"),
+                ("ANIME CLAIM", "SURVIVE MACH 3+", BRAND["danger"]),
+            ],
+            BRAND["accent"],
+        )

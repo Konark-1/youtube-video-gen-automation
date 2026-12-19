@@ -23,7 +23,7 @@
    - **Zero freezes / zero looped AI clips:** `shot_dur <= clip_dur * 1.15`, no `tpad` on live video, no `tblend` ghosting.
    - **Strict `L -> R` motion** + **Veo watermark removal** (`delogo` before any `hflip`).
    - **100% Full-Bleed `1920x1080` Cinema Stage:** Borderless transparent Manim spatial callouts + `176x176` circular techwear avatar at `(72, 792)` + `1:1` phrase-matched captions (`MarginV=95`).
-   - **Anti-PPT `<= 6.2s` Cap:** Never hold a plain Manim/slide screen (`viewport=None`, non-chapter) longer than `6.2s`; cut to a dedicated visual reference (`L -> R` video/montage/Ken Burns image) for every named person/object (e.g., John Stapp, Hoover Dam, Gojo).
+   - **Anti-PPT `<= 6.2s` & Still-Hold `<= 16s` Cap:** Never hold a plain Manim/slide screen (`viewport=None`, non-chapter) longer than `6.2s`, and never hold a single still image longer than `16.0s`; cut across multiple reference visuals, CC0 real-world clips, or HyperFrames 3D `.glb` scenes for every named person/object.
    - **TTS & Hook:** Spell out spoken units (`"miles per hour"`, never `"mph"`), and open hooks with an unnamed human (`"Imagine someone..."`) before revealing the anime character.
    - **Content-ID & YPP:** `<= 3.5s` per anime sub-cut, `<= 35%` total anime motion, `100%` muted anime audio (`-an`), zero gore `<30s`.
 6. **Pre-Built 3D Asset Library & HyperFrames (`_assets_3d/`):**

@@ -225,7 +225,7 @@ class ThermalPlasmaProof(Scene):
 
 
 class SonicBoomOverpressureProof(Scene):
-    """Mach cone geometry + indoor tatami-room blast wave."""
+    """Mach-1 90-degree normal shock front + indoor tatami-room blast reflection."""
     def construct(self):
         self.camera.background_color = BRAND["bg_canvas"]
         font = BRAND["font_name"]
@@ -233,15 +233,16 @@ class SonicBoomOverpressureProof(Scene):
         fit_in_safe_zone(hdr)
         self.play(Write(hdr), run_time=0.7)
 
-        lbl = Text("MACH CONE: sin(α) = 1 / M = 90° AT MACH 1", font=font, font_size=24, color=BRAND["text_primary"], weight=BOLD).shift(UP * 2.2)
+        lbl = Text("MACH 1 SHOCK ANGLE: α = arcsin(1/1) = 90° VERTICAL WALL", font=font, font_size=23, color=BRAND["text_primary"], weight=BOLD).shift(UP * 2.2)
         fit_in_safe_zone(lbl)
         cy = -0.15
-        cone_top = Line([-4.2, cy, 0], [3.8, cy + 1.35, 0], color=BRAND["warning"], stroke_width=4)
-        cone_bot = Line([-4.2, cy, 0], [3.8, cy - 1.35, 0], color=BRAND["warning"], stroke_width=4)
+        shock_wall = Line([-1.2, cy - 1.45, 0], [-1.2, cy + 1.45, 0], color=BRAND["warning"], stroke_width=6)
+        right_angle = Square(side_length=0.28, color=BRAND["accent"], stroke_width=2.5).move_to([-1.2 + 0.14, cy + 0.14, 0])
+        motion_arr = Arrow([-3.8, cy, 0], [-1.3, cy, 0], color=BRAND["accent"], stroke_width=4, buff=0)
         wall_top = DashedLine([-4.5, cy + 1.45, 0], [4.5, cy + 1.45, 0], color=BRAND["text_muted"], stroke_width=2)
         wall_bot = DashedLine([-4.5, cy - 1.45, 0], [4.5, cy - 1.45, 0], color=BRAND["text_muted"], stroke_width=2)
-        dot = Dot([-4.2, cy, 0], radius=0.14, color=BRAND["accent"])
-        self.play(Create(wall_top), Create(wall_bot), FadeIn(dot), Create(cone_top), Create(cone_bot), Write(lbl), run_time=1.3)
+        dot = Dot([-1.2, cy, 0], radius=0.14, color=BRAND["accent"])
+        self.play(Create(wall_top), Create(wall_bot), GrowArrow(motion_arr), Create(shock_wall), Create(right_angle), FadeIn(dot), Write(lbl), run_time=1.3)
 
         blast = Text("OVERPRESSURE: >100 kPa  |  EARDRUMS & WALLS SHATTERED", font=font, font_size=25, color=BRAND["danger"], weight=BOLD).shift(DOWN * 2.45)
         fit_in_safe_zone(blast)

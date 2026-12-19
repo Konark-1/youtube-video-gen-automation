@@ -46,6 +46,10 @@ def run_preflight(shots: list[dict], durations: list[float], max_anime_cut_sec: 
         elif shot.get("viewport") is not None:
             vp = Path(shot["viewport"])
             assert vp.exists(), f"[QA FAIL] Missing viewport asset: {vp}"
+            if vp.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}:
+                assert dur <= 16.0, (
+                    f"[QA FAIL] Static image hold too long on '{shot['id']}': {dur:.2f}s > 16.0s cap (split into multiple visuals/clips)"
+                )
 
         if shot.get("is_veo", False) or shot.get("is_anime_clip", False):
             vp = Path(shot["viewport"])
