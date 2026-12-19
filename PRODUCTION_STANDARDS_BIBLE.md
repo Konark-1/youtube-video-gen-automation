@@ -115,6 +115,7 @@
 6. **No Static PPT Screens > 6.0s, No Long Still Holds (> 16s) & Mandatory Reference Visuals (`pre_flight_qa.py`):**
    - Never hold a plain dark-navy Manim/slide screen (`viewport=None`) for more than **`6.0s`**, and never hold a single still reference image (`.jpg`/`.png`) for more than **`16.0s`**. Longer explanations MUST cut across multiple reference visuals, real-world CC0 clips (e.g., tameshigiri bamboo cutting, blender smoothie gag), or HyperFrames 3D `.glb` sub-shots.
    - Whenever narration names a real-world or anime reference (e.g., Colonel John Stapp rocket sled, fighter pilot, Hoover Dam, Gojo's Infinity), show a dedicated visual of it at that exact beat.
+   - **Zero Duplicate Assets or Repeated Lines (`pre_flight_qa.py`):** Every shot must use a unique `viewport` asset (`len(viewports) == len(set(viewports))`) and unique spoken phrases—never reuse the same image, 3D scene, or clip twice in one episode.
 7. **TTS Spoken-Unit & Hook Clarity:**
    - Spell out spoken units in TTS scripts (`"miles per hour"`, `"kilopascals"`, `"G-force"`, never `"mph"`).
    - Cold hooks must establish an unnamed human subject (`"Imagine someone..."`) before revealing the anime character.

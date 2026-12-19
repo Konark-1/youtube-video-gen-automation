@@ -25,8 +25,15 @@ def run_preflight(shots: list[dict], durations: list[float], max_anime_cut_sec: 
     total_dur = sum(durations)
     anime_motion_dur = 0.0
     t_cursor = 0.0
+    seen_viewports: set[str] = set()
+    seen_phrases: set[str] = set()
 
     for shot, dur in zip(shots, durations):
+        for phrase, *_ in shot.get("phrases", []):
+            norm = " ".join(phrase.lower().split())
+            if norm:
+                assert norm not in seen_phrases, f"[QA FAIL] Duplicate spoken line in '{shot['id']}': {phrase}"
+                seen_phrases.add(norm)
         # 1. Visual-to-Script Semantic Lock
         t_tags = set(shot.get("topic_tags", []))
         v_tags = set(shot.get("visual_tags", []))
@@ -46,6 +53,11 @@ def run_preflight(shots: list[dict], durations: list[float], max_anime_cut_sec: 
         elif shot.get("viewport") is not None:
             vp = Path(shot["viewport"])
             assert vp.exists(), f"[QA FAIL] Missing viewport asset: {vp}"
+            vp_key = str(vp.resolve()).lower()
+            assert vp_key not in seen_viewports, (
+                f"[QA FAIL] Duplicate visual asset reused on '{shot['id']}': {vp.name} (every shot must use a unique visual)"
+            )
+            seen_viewports.add(vp_key)
             assert vp.name not in {"ai_mach1_burn.mp4", "ai_launch_rail.mp4"}, (
                 f"[QA FAIL] Banned 2s looping AI clip used on '{shot['id']}': {vp.name}"
             )

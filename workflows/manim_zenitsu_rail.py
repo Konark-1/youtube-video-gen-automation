@@ -324,21 +324,50 @@ class NavalRailgunHUD(Scene):
 
 class SmoothieRailHUD(Scene):
     def construct(self):
-        # Draw a crisp glowing katana sword hovering directly above the smoothie jar
+        # Zenitsu's signature Nichirin katana: white handle + yellow diamonds, gold flower guard, black blade + yellow lightning stripe
+        sx, sy = -0.90, 1.55
+        handle = Rectangle(width=0.14, height=0.62, color="#E2E8F0", fill_color="#F8FAFC", fill_opacity=1.0, stroke_width=2).move_to([sx, sy + 1.25, 0])
+        diamonds = VGroup(*[
+            Square(side_length=0.075, color="#F59E0B", fill_color="#FACC15", fill_opacity=1.0, stroke_width=1)
+            .rotate(PI / 4).move_to([sx, sy + 1.03 + i * 0.14, 0])
+            for i in range(4)
+        ])
+        cap = RoundedRectangle(width=0.16, height=0.07, corner_radius=0.02, color="#F59E0B", fill_color="#FACC15", fill_opacity=1.0).move_to([sx, sy + 1.58, 0])
+        tsuba = VGroup(
+            Circle(radius=0.16, color="#F59E0B", fill_color="#FBBF24", fill_opacity=1.0, stroke_width=2),
+            Circle(radius=0.12, color="#FDE047", fill_color="#F59E0B", fill_opacity=1.0, stroke_width=1).shift(LEFT * 0.12),
+            Circle(radius=0.12, color="#FDE047", fill_color="#F59E0B", fill_opacity=1.0, stroke_width=1).shift(RIGHT * 0.12),
+        ).move_to([sx, sy + 0.90, 0])
         blade = Polygon(
-            [-0.95, 2.55, 0], [-0.85, 2.55, 0], [-0.82, 0.85, 0], [-0.90, 0.55, 0], [-0.98, 0.85, 0],
-            color="#E2E8F0", fill_color="#F8FAFC", fill_opacity=0.95, stroke_width=2.5
+            [sx - 0.055, sy + 0.86, 0], [sx + 0.055, sy + 0.86, 0],
+            [sx + 0.045, sy - 0.85, 0], [sx, sy - 1.12, 0], [sx - 0.055, sy - 0.85, 0],
+            color="#CBD5E1", fill_color="#0F172A", fill_opacity=0.98, stroke_width=2.5
         )
-        guard = RoundedRectangle(width=0.44, height=0.10, corner_radius=0.03, color=BRAND["warning"], fill_color=BRAND["warning"], fill_opacity=1.0).move_to([-0.90, 2.58, 0])
-        hilt = Rectangle(width=0.14, height=0.52, color=BRAND["accent"], fill_color="#1E293B", fill_opacity=1.0, stroke_width=2).move_to([-0.90, 2.89, 0])
-        sword = VGroup(blade, guard, hilt)
+        lightning = VMobject(color="#FACC15", stroke_width=3.5)
+        lightning.set_points_as_corners([
+            [sx, sy + 0.80, 0], [sx - 0.03, sy + 0.45, 0], [sx + 0.03, sy + 0.15, 0],
+            [sx - 0.03, sy - 0.20, 0], [sx + 0.03, sy - 0.55, 0], [sx, sy - 0.92, 0]
+        ])
+        sword = VGroup(blade, lightning, tsuba, handle, diamonds, cap)
         self.play(FadeIn(sword, shift=DOWN * 0.35), run_time=0.45)
 
         play_spatial_callouts(
-            self, "s3b_human_smoothie", [-0.90, 0.25, 0],
+            self, "s3b_human_smoothie", [sx, sy - 1.25, 0],
             [
                 ("STRUCTURAL LOAD", "6,246x HUMAN LIMIT", BRAND["danger"]),
                 ("INTERNAL STATE", "HUMAN SMOOTHIE", BRAND["warning"]),
+            ],
+            BRAND["danger"],
+        )
+
+
+class CityShockwaveRailHUD(Scene):
+    def construct(self):
+        play_spatial_callouts(
+            self, "s10_city_shockwave", [0.0, 0.2, 0],
+            [
+                ("MACH 1 STREET BLAST", "72.1 TO 600 kPa", BRAND["danger"]),
+                ("URBAN IMPACT", "SHATTERS ALL GLASS", BRAND["warning"]),
             ],
             BRAND["danger"],
         )
