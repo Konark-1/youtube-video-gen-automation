@@ -83,8 +83,8 @@ class HookRailHUD(Scene):
         play_spatial_callouts(
             self, "s1_hook", [0.3, -0.2, 0],
             [
-                ("TARGET VELOCITY", "767 MPH (MACH 1)", BRAND["accent"]),
-                ("PUSH-OFF STROKE", "10 CENTIMETERS", BRAND["warning"]),
+                ("ANIME FACT CHECK", "767 MPH IN 10 CM", BRAND["accent"]),
+                ("SURVIVAL VERDICT", "SURVIVABLE?", BRAND["warning"]),
             ],
             BRAND["accent"],
         )

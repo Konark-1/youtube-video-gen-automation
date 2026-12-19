@@ -23,12 +23,12 @@ REFS = EP_DIR / "refs"
 AVATAR_DIR = ROOT / "01-flagship-ip-channel" / "_templates" / "avatar"
 
 SHOTS_SPEC = [
-    # --- COLD HOOK (0:00 - 0:25) ---
+    # --- COLD HOOK (0:00 - 0:26) ---
     {
         "id": "s1_hook",
         "phrases": [
             ("Imagine someone hitting 767 miles per hour in ten centimeters.", 1.20, "sub_drop", False),
-            ("Half a millisecond to Mach one.", 1.18, "ui_click", False),
+            ("Anime fact check: could you survive it?", 1.18, "ui_click", False),
         ],
         "pad": 0.15,
         "is_veo": True, "is_anime_clip": False, "has_gore": False,
@@ -40,9 +40,8 @@ SHOTS_SPEC = [
     {
         "id": "s1_skinburn",
         "phrases": [
-            ("Air compression flashes your skin to plasma.", 1.18, "ui_click", False),
-            ("Bones powder at sixty thousand Gs.", 1.14, "thud", True),
-            ("Even a nanosuit still kills you.", 1.18, "ui_click", False),
+            ("In anime, it looks effortless—in physics, air flashes skin to plasma.", 1.18, "ui_click", False),
+            ("Bones powder at sixty thousand Gs, even inside a nanosuit.", 1.16, "thud", True),
         ],
         "pad": 0.15,
         "is_veo": True, "is_anime_clip": False, "has_gore": False,
@@ -54,10 +53,9 @@ SHOTS_SPEC = [
     {
         "id": "s1b_reveal",
         "phrases": [
-            ("That character is Zenitsu, and Thunderclap and Flash...", 1.14, "sub_drop", False),
-            ("...breaks the sound barrier from a ten-centimeter crouch.", 1.14, "ui_click", False),
-            ("We ran the full biomechanics, aerodynamics, and materials audit.", 1.12, "ui_click", False),
-            ("Every single subsystem fails catastrophically.", 1.06, "thud", True),
+            ("That character is Zenitsu—and Thunderclap and Flash actually gets one thing right.", 1.16, "sub_drop", False),
+            ("He must be asleep because conscious reaction is 343 times too slow.", 1.16, "ui_click", False),
+            ("Everything else? We fact-checked six engineering subsystems—and five fail fatally.", 1.12, "thud", True),
         ],
         "pad": 0.25,
         "is_veo": False, "is_anime_clip": True, "max_motion_sec": 3.2, "has_gore": False,
@@ -598,6 +596,35 @@ def main() -> None:
     timings_json.write_text(json.dumps(phrase_timings, indent=2), encoding="utf-8")
 
     run_preflight(SHOTS_SPEC, durations, max_anime_cut_sec=3.5, max_anime_ratio=0.35)
+
+    # Emit exact YouTube chapters.txt & description.txt from measured shot durations
+    chapter_labels = {
+        "s1_hook": "Anime Fact Check: 767 MPH in 10 cm",
+        "s2_kinematics": "Kinematics: 59,964 Gs vs Colonel John Stapp",
+        "ch1_wipe": "Thermal Shock & Sonic Boom Overpressure",
+        "ch2_wipe": "35.29 MN Detonation, Energy & Nerve Latency",
+        "ch3_wipe": "Nanosuit Failure & 666m Maglev Runway",
+        "ch4_wipe": "Nichirin Blade Shear & 1,040 C Metallurgy",
+        "ch5_wipe": "Total Concentration Breathing vs Barotrauma",
+        "ch6_wipe": "Navy EMALS & 32 MJ Railgun Comparison",
+        "s12_scorecard": "Final 6-Subsystem Scorecard & Gojo's Infinity",
+    }
+    ch_lines = []
+    t_acc = 0.0
+    for shot, dur in zip(SHOTS_SPEC, durations):
+        sid = shot["id"]
+        if sid in chapter_labels:
+            mm, ss = divmod(int(round(t_acc)), 60)
+            ch_lines.append(f"{mm:02d}:{ss:02d} {chapter_labels[sid]}")
+        t_acc += dur
+    (EP_DIR / "chapters.txt").write_text("\n".join(ch_lines) + "\n", encoding="utf-8")
+    (EP_DIR / "description.txt").write_text(
+        "Anime Fact Check: What actually happens if a real human tries Zenitsu's Thunderclap & Flash (Demon Slayer) at Mach 1 (767 mph) from a 10 cm crouch?\n\n"
+        "We audited all 6 engineering subsystems—kinematics, aerodynamic heating, indoor sonic boom overpressure, bone/tendon shear, Nichirin steel metallurgy, and supersonic respiration—and found the one real physics rule the anime actually gets right.\n\n"
+        "Chapters:\n" + "\n".join(ch_lines) + "\n\n"
+        "#AnimeScience #DemonSlayer #Zenitsu #Physics #Engineering\n",
+        encoding="utf-8",
+    )
 
     media_dir = cache / "manim"
     comp_clips = []
