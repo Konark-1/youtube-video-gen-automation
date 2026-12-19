@@ -26,3 +26,6 @@
    - **Anti-PPT `<= 6.2s` Cap:** Never hold a plain Manim/slide screen (`viewport=None`, non-chapter) longer than `6.2s`; cut to a dedicated visual reference (`L -> R` video/montage/Ken Burns image) for every named person/object (e.g., John Stapp, Hoover Dam, Gojo).
    - **TTS & Hook:** Spell out spoken units (`"miles per hour"`, never `"mph"`), and open hooks with an unnamed human (`"Imagine someone..."`) before revealing the anime character.
    - **Content-ID & YPP:** `<= 3.5s` per anime sub-cut, `<= 35%` total anime motion, `100%` muted anime audio (`-an`), zero gore `<30s`.
+6. **Pre-Built 3D Asset Library & HyperFrames (`_assets_3d/`):**
+   - **4,812 CC0 `.glb` 3D models** (49 Kenney packs: `car`, `building`, `city-commercial`, `city-industrial`, `city-roads`, `train`, `weapon`, `space-station`, `nature`, `mini-characters`, etc.) are indexed in [`_assets_3d/manifest.json`](_assets_3d/manifest.json).
+   - **Rule:** NEVER waste compute scripting Blender `bpy` or procedural 3D primitives from scratch. Load pre-built `.glb` models from `_assets_3d/` inside **HyperFrames (`0.10.49`, local CLI, telemetry disabled)** + Three.js WebGL2 for `4–15s` sub-shots, and stitch with `Manim CE` + `FFmpeg`.

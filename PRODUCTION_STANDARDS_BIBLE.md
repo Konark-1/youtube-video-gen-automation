@@ -118,6 +118,9 @@
 7. **TTS Spoken-Unit & Hook Clarity:**
    - Spell out spoken units in TTS scripts (`"miles per hour"`, `"kilopascals"`, `"G-force"`, never `"mph"`).
    - Cold hooks must establish an unnamed human subject (`"Imagine someone..."`) before revealing the anime character.
+8. **Hybrid 3D & Pre-Built Asset Library (`_assets_3d/manifest.json` + HyperFrames):**
+   - **4,812 CC0 `.glb` models** (`_assets_3d/kenney/3d/` across 49 categories: cars, buildings, city grids, roads, trains, weapons, space stations, characters, nature, factories) are indexed in `_assets_3d/manifest.json`.
+   - **No Blender `bpy` in Automated Renders:** Render `4–15s` 3D/motion sub-shots locally via `HyperFrames` (`heygen-com/hyperframes@hyperframes`, telemetry disabled) + Three.js WebGL2 loading `.glb` assets from `_assets_3d/`, and stitch into the master timeline with `Manim CE` + `FFmpeg`.
 
 ---
 
