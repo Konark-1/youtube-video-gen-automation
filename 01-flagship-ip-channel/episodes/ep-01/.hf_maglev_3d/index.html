@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="assets/lib/gsap.min.js"></script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./assets/lib/three/build/three.module.js",
+          "three/addons/": "./assets/lib/three/examples/jsm/"
+        }
+      }
+    </script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body, #root {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #0a101a;
+      }
+      #gl-canvas {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="8.0" data-width="1920" data-height="1080">
+      <canvas id="gl-canvas" class="clip" data-start="0" data-duration="8.0" data-track-index="0" width="1920" height="1080"></canvas>
+    </div>
+
+    <script type="module">
+      import * as THREE from "three";
+      import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
+      import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+      import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+      import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+      import { SMAAPass } from "three/addons/postprocessing/SMAAPass.js";
+      import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+
+      const DURATION = 8.0;
+      const RAIL_LEN = 260; // Visual launch corridor along -Z (mapped cleanly to 0..666 m telemetry)
+      const DECK_Y = 8.0;
+      const INNER_HALF_W = 1.65;
+      const LEV_GAP = 0.06;
+
+      // Deterministic PRNG (zero Math.random at render time)
+      function mulberry32(a) {
+        return function () {
+          let t = (a += 0x6d2b79f5);
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      const rand = mulberry32(1337);
+
+      const canvas = document.getElementById("gl-canvas");
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance", preserveDrawingBuffer: true });
+      renderer.setSize(1920, 1080, false);
+      renderer.setPixelRatio(1);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.AgXToneMapping;
+      renderer.toneMappingExposure = 1.05;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFShadowMap;
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x101826);
+      scene.fog = new THREE.FogExp2(0x1b2636, 0.0052);
+
+      const camera = new THREE.PerspectiveCamera(36, 1920 / 1080, 0.2, 600);
+
+      // Post-processing pipeline (HalfFloat HDR buffer so only >1.0 emissives bloom)
+      const rt = new THREE.WebGLRenderTarget(1920, 1080, {
+        type: THREE.HalfFloatType,
+        samples: 0,
+      });
+      const composer = new EffectComposer(renderer, rt);
+      composer.addPass(new RenderPass(scene, camera));
+      composer.addPass(new UnrealBloomPass(new THREE.Vector2(1920, 1080), 0.28, 0.34, 1.2));
+      composer.addPass(new SMAAPass(1920, 1080));
+      composer.addPass(new OutputPass());
+
+      // Lighting rig (low raking sunset key + cool sky bounce + rim)
+      const keyLight = new THREE.DirectionalLight(0xffdcb0, 4.2);
+      keyLight.position.set(45, 32, 30);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.set(2048, 2048);
+      keyLight.shadow.camera.near = 5;
+      keyLight.shadow.camera.far = 220;
+      const sc = 45;
+      keyLight.shadow.camera.left = -sc;
+      keyLight.shadow.camera.right = sc;
+      keyLight.shadow.camera.top = sc;
+      keyLight.shadow.camera.bottom = -sc;
+      keyLight.shadow.bias = -0.0004;
+      keyLight.shadow.normalBias = 0.04;
+      scene.add(keyLight);
+
+      const hemi = new THREE.HemisphereLight(0x7ca7d6, 0x262421, 0.95);
+      scene.add(hemi);
+
+      const rimLight = new THREE.DirectionalLight(0x45d3ff, 2.0);
+      rimLight.position.set(-40, 18, -35);
+      scene.add(rimLight);
+
+      const texLoader = new THREE.TextureLoader();
+      const hdrLoader = new HDRLoader();
+
+      function loadPBR(base, repeatX, repeatY, isColor = true) {
+        const load = (name, srgb = false) =>
+          new Promise((res, rej) => {
+            texLoader.load(
+              `${base}/${name}.jpg`,
+              (t) => {
+                t.wrapS = t.wrapT = THREE.RepeatWrapping;
+                t.repeat.set(repeatX, repeatY);
+                if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+                t.anisotropy = 4;
+                res(t);
+              },
+              undefined,
+              rej
+            );
+          });
+        return Promise.all([
+          load("diffuse", isColor),
+          load("nor_gl", false),
+          load("rough", false),
+          load("ao", false),
+        ]);
+      }
+
+      // Dynamic pod light illuminating concrete trough walls
+      const podGlowLight = new THREE.PointLight(0x45e6ff, 0, 28, 2);
+      scene.add(podGlowLight);
+
+      // Shared refs for QA & seek
+      let podGroup, bogieGroup, guidewayMesh, coilsInst, coilBaseColors, coilGlow, streakLines;
+      let pierMinY = 0;
+      let deckInnerY = DECK_Y;
+      let bogieMinY = 0;
+
+      const buildReady = Promise.all([
+        new Promise((res, rej) => hdrLoader.load("assets/pbr/hdri/industrial_sunset_puresky_1k.hdr", res, undefined, rej)),
+        loadPBR("assets/pbr/textures/concrete_wall_008", 2, 18),
+        loadPBR("assets/pbr/textures/concrete_pavement", 14, 14),
+        loadPBR("assets/pbr/textures/metal_plate", 4, 2),
+      ]).then(([hdrTex, concWall, concGround, metalPlate]) => {
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        hdrTex.mapping = THREE.EquirectangularReflectionMapping;
+        const envRT = pmrem.fromEquirectangular(hdrTex);
+        scene.environment = envRT.texture;
+        scene.environmentIntensity = 0.85;
+        scene.background = hdrTex;
+        pmrem.dispose();
+
+        // 1. Desert/alpine concrete test range terrain (Y=0)
+        const terrainMat = new THREE.MeshStandardMaterial({
+          map: concGround[0],
+          normalMap: concGround[1],
+          roughnessMap: concGround[2],
+          aoMap: concGround[3],
+          color: 0x5c5b57,
+          roughness: 0.95,
+          metalness: 0.0,
+        });
+        const terrain = new THREE.Mesh(new THREE.PlaneGeometry(520, 520, 48, 48), terrainMat);
+        terrain.rotation.x = -Math.PI / 2;
+        terrain.receiveShadow = true;
+        const posAttr = terrain.geometry.attributes.position;
+        for (let i = 0; i < posAttr.count; i++) {
+          const x = posAttr.getX(i);
+          const y = posAttr.getY(i);
+          // Flat center corridor under piers (|x| < 14), gentle ridge rise outside
+          const ridge = Math.max(0, Math.abs(x) - 18) * 0.14;
+          const bump = (Math.sin(x * 0.05) * Math.cos(y * 0.04) * 1.4 + Math.sin(x * 0.11 + y * 0.07) * 0.6) * Math.min(1, ridge * 0.25);
+          posAttr.setZ(i, ridge + bump);
+        }
+        terrain.geometry.computeVertexNormals();
+        terrain.geometry.setAttribute("uv1", terrain.geometry.attributes.uv);
+        scene.add(terrain);
+
+        // 2. Elevated U-Channel Concrete Box-Girder Guideway (ExtrudeGeometry along -Z)
+        const concreteMat = new THREE.MeshStandardMaterial({
+          map: concWall[0],
+          normalMap: concWall[1],
+          roughnessMap: concWall[2],
+          aoMap: concWall[3],
+          color: 0xaeb4bc,
+          roughness: 0.92,
+          metalness: 0.05,
+        });
+
+        const shape = new THREE.Shape();
+        // Cross-section centered on X=0; deck inner floor sits strictly at Y = DECK_Y
+        shape.moveTo(-2.3, DECK_Y - 1.15);
+        shape.lineTo(2.3, DECK_Y - 1.15);
+        shape.lineTo(2.55, DECK_Y + 0.0);
+        shape.lineTo(2.55, DECK_Y + 1.55);
+        shape.lineTo(INNER_HALF_W, DECK_Y + 1.55);
+        shape.lineTo(INNER_HALF_W, DECK_Y);
+        shape.lineTo(-INNER_HALF_W, DECK_Y);
+        shape.lineTo(-INNER_HALF_W, DECK_Y + 1.55);
+        shape.lineTo(-2.55, DECK_Y + 1.55);
+        shape.lineTo(-2.55, DECK_Y + 0.0);
+        shape.closePath();
+
+        const guideGeo = new THREE.ExtrudeGeometry(shape, { depth: RAIL_LEN, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 2 });
+        // Extrude goes +Z by default; shift to Z in [-RAIL_LEN, 0]
+        guideGeo.translate(0, 0, -RAIL_LEN);
+        guideGeo.setAttribute("uv1", guideGeo.attributes.uv);
+        guidewayMesh = new THREE.Mesh(guideGeo, concreteMat);
+        guidewayMesh.castShadow = true;
+        guidewayMesh.receiveShadow = true;
+        scene.add(guidewayMesh);
+
+        // Twin brushed-steel guide rails running flush inside the concrete trough
+        const railSteelMat = new THREE.MeshStandardMaterial({
+          map: metalPlate[0],
+          normalMap: metalPlate[1],
+          roughnessMap: metalPlate[2],
+          color: 0x8fa0b2,
+          metalness: 0.9,
+          roughness: 0.28,
+        });
+        const railGeo = new THREE.BoxGeometry(0.18, 0.14, RAIL_LEN);
+        for (const sx of [-1.05, 1.05]) {
+          const rMesh = new THREE.Mesh(railGeo, railSteelMat);
+          rMesh.position.set(sx, DECK_Y + 0.07, -RAIL_LEN / 2);
+          rMesh.receiveShadow = true;
+          scene.add(rMesh);
+        }
+        deckInnerY = DECK_Y + 0.14;
+
+        // 3. Grounded Tapered Concrete Viaduct Piers (InstancedMesh, grounded Y=0 -> soffit Y=DECK_Y-1.15)
+        const pierH = DECK_Y - 1.15;
+        const pierGeo = new THREE.CylinderGeometry(1.15, 1.55, pierH, 8);
+        const capGeo = new THREE.BoxGeometry(4.8, 0.65, 1.65);
+        const footGeo = new THREE.BoxGeometry(3.8, 0.45, 2.8);
+        const pierCount = Math.floor(RAIL_LEN / 22) + 1;
+        const piers = new THREE.InstancedMesh(pierGeo, concreteMat, pierCount);
+        const caps = new THREE.InstancedMesh(capGeo, concreteMat, pierCount);
+        const foots = new THREE.InstancedMesh(footGeo, concreteMat, pierCount);
+        piers.castShadow = caps.castShadow = true;
+        piers.receiveShadow = caps.receiveShadow = foots.receiveShadow = true;
+        const dummy = new THREE.Object3D();
+        for (let i = 0; i < pierCount; i++) {
+          const z = -i * 22;
+          dummy.position.set(0, pierH / 2, z);
+          dummy.updateMatrix();
+          piers.setMatrixAt(i, dummy.matrix);
+          dummy.position.set(0, pierH - 0.15, z);
+          dummy.updateMatrix();
+          caps.setMatrixAt(i, dummy.matrix);
+          dummy.position.set(0, 0.22, z);
+          dummy.updateMatrix();
+          foots.setMatrixAt(i, dummy.matrix);
+        }
+        scene.add(piers, caps, foots);
+        pierMinY = 0.0;
+
+        // 4. Recessed Copper Superconducting Stator Coils (InstancedMesh INSIDE guideway walls — ZERO floating rings!)
+        const coilPitch = 2.6;
+        const numPerSide = Math.floor(RAIL_LEN / coilPitch);
+        const coilGeo = new THREE.BoxGeometry(0.11, 0.92, 1.95);
+        const coilMat = new THREE.MeshStandardMaterial({
+          color: 0xffffff,
+          metalness: 0.72,
+          roughness: 0.3,
+          emissive: 0x0b2538,
+          emissiveIntensity: 0.25,
+        });
+        coilsInst = new THREE.InstancedMesh(coilGeo, coilMat, numPerSide * 2);
+        coilBaseColors = new THREE.Color(0xb86b3b);
+        coilGlow = new THREE.Color(0x45f0ff);
+        const cDummy = new THREE.Object3D();
+        for (let i = 0; i < numPerSide; i++) {
+          const z = -i * coilPitch - 1.3;
+          cDummy.position.set(-(INNER_HALF_W - 0.06), DECK_Y + 0.74, z);
+          cDummy.updateMatrix();
+          coilsInst.setMatrixAt(i * 2, cDummy.matrix);
+          coilsInst.setColorAt(i * 2, coilBaseColors);
+
+          cDummy.position.set(INNER_HALF_W - 0.06, DECK_Y + 0.74, z);
+          cDummy.updateMatrix();
+          coilsInst.setMatrixAt(i * 2 + 1, cDummy.matrix);
+          coilsInst.setColorAt(i * 2 + 1, coilBaseColors);
+        }
+        coilsInst.userData.numPerSide = numPerSide;
+        coilsInst.userData.pitch = coilPitch;
+        scene.add(coilsInst);
+
+        // Glowing stator LED strip along inner ledge (HDR emissive > 1.2 for crisp bloom!)
+        const gantryGeo = new THREE.BoxGeometry(5.9, 0.16, 0.16);
+        const gantryMat = new THREE.MeshStandardMaterial({ color: 0x3b4450, metalness: 0.85, roughness: 0.35 });
+        const strobeGeo = new THREE.SphereGeometry(0.11, 10, 10);
+        const strobeMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 0.5, 0.2) });
+        for (let z = -30; z >= -RAIL_LEN + 20; z -= 44) {
+          const postL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 4.4, 0.18), gantryMat);
+          postL.position.set(-2.95, DECK_Y + 2.2, z);
+          const postR = postL.clone();
+          postR.position.x = 2.95;
+          const beam = new THREE.Mesh(gantryGeo, gantryMat);
+          beam.position.set(0, DECK_Y + 4.4, z);
+          const s1 = new THREE.Mesh(strobeGeo, strobeMat);
+          s1.position.set(-2.95, DECK_Y + 4.6, z);
+          const s2 = s1.clone();
+          s2.position.x = 2.95;
+          scene.add(postL, postR, beam, s1, s2);
+        }
+
+        // 5. Sleek Aerodynamic Supersonic Maglev Pod (Pearl-Titanium + Clearcoat + Tinted Visor)
+        podGroup = new THREE.Group();
+        const bodyMat = new THREE.MeshPhysicalMaterial({
+          color: 0xd0d8e0,
+          normalMap: metalPlate[1],
+          normalScale: new THREE.Vector2(0.18, 0.18),
+          metalness: 0.72,
+          roughness: 0.22,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.08,
+          envMapIntensity: 1.35,
+        });
+        const darkCarbonMat = new THREE.MeshStandardMaterial({ color: 0x161c24, metalness: 0.45, roughness: 0.38 });
+        const visorMat = new THREE.MeshPhysicalMaterial({
+          color: 0x060b12,
+          metalness: 0.25,
+          roughness: 0.05,
+          clearcoat: 1.0,
+          envMapIntensity: 2.0,
+        });
+
+        // Sculpted fuselage via LatheGeometry oriented along -Z
+        const pts = [
+          new THREE.Vector2(0.01, -9.2),
+          new THREE.Vector2(0.28, -8.3),
+          new THREE.Vector2(0.72, -6.2),
+          new THREE.Vector2(1.06, -3.5),
+          new THREE.Vector2(1.18, 0.0),
+          new THREE.Vector2(1.16, 4.5),
+          new THREE.Vector2(0.95, 7.6),
+          new THREE.Vector2(0.42, 8.8),
+          new THREE.Vector2(0.01, 9.1),
+        ];
+        const fuseGeo = new THREE.LatheGeometry(pts, 32);
+        fuseGeo.rotateX(Math.PI / 2); // Lathe Y -> Z (nose at -Z)
+        fuseGeo.scale(1.05, 0.78, 1.0);
+        const fuse = new THREE.Mesh(fuseGeo, bodyMat);
+        fuse.position.y = 1.05;
+        fuse.castShadow = true;
+        podGroup.add(fuse);
+
+        // Recessed tinted cockpit visor
+        const visor = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.22, 2.2), visorMat);
+        visor.position.set(0, 1.48, -4.6);
+        visor.rotation.x = 0.22;
+        podGroup.add(visor);
+
+        // Dorsal aero stabilizer fin + glowing cyan plasma trim strips
+        const fin = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.85, 3.8), darkCarbonMat);
+        fin.position.set(0, 2.05, 5.2);
+        podGroup.add(fin);
+
+        const trimMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.6, 2.5, 3.8) });
+        for (const sx of [-1.22, 1.22]) {
+          const strip = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.09, 11.0), trimMat);
+          strip.position.set(sx, 0.92, 0.5);
+          podGroup.add(strip);
+        }
+
+        // Rear thruster plasma glow cone
+        const exhaustMat = new THREE.MeshBasicMaterial({
+          color: new THREE.Color(0.4, 2.2, 4.0),
+          transparent: true,
+          opacity: 0.85,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        });
+        const exhaust = new THREE.Mesh(new THREE.ConeGeometry(0.55, 4.6, 18, 1, true), exhaustMat);
+        exhaust.rotation.x = Math.PI / 2;
+        exhaust.position.set(0, 0.98, 11.3);
+        exhaust.name = "exhaust";
+        podGroup.add(exhaust);
+
+        // Carbon-fiber lower skirt & twin superconducting bogie shoes hugging steel rails
+        bogieGroup = new THREE.Group();
+        const skirt = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.42, 12.6), darkCarbonMat);
+        skirt.position.set(0, 0.34, 0.4);
+        bogieGroup.add(skirt);
+        for (const sx of [-1.05, 1.05]) {
+          const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.24, 10.6), new THREE.MeshStandardMaterial({ color: 0x3b4859, metalness: 0.88, roughness: 0.28 }));
+          shoe.position.set(sx, 0.12, 0.4);
+          bogieGroup.add(shoe);
+        }
+        podGroup.add(bogieGroup);
+
+        // Exact Box3 grounding: bottom of bogie shoes sits STRICTLY at deckInnerY + LEV_GAP (0.06 m)
+        podGroup.updateWorldMatrix(true, true);
+        const bb = new THREE.Box3().setFromObject(bogieGroup);
+        podGroup.position.y += (deckInnerY + LEV_GAP) - bb.min.y;
+        podGroup.updateWorldMatrix(true, true);
+        bogieMinY = new THREE.Box3().setFromObject(bogieGroup).min.y;
+        scene.add(podGroup);
+
+        // 6. Seeded Supersonic Airflow Streaks
+        const streakMat = new THREE.LineBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.45 });
+        const sGeo = new THREE.BufferGeometry();
+        const sPos = [];
+        for (let i = 0; i < 65; i++) {
+          const x = (rand() - 0.5) * 3.8;
+          const y = DECK_Y + 0.35 + rand() * 2.2;
+          const z = -rand() * 35;
+          const l = 3.0 + rand() * 7.0;
+          sPos.push(x, y, z, x, y, z + l);
+        }
+        sGeo.setAttribute("position", new THREE.Float32BufferAttribute(sPos, 3));
+        streakLines = new THREE.LineSegments(sGeo, streakMat);
+        scene.add(streakLines);
+
+        renderAt(0);
+      });
+
+      function renderAt(t) {
+        if (!podGroup) return;
+        const p = Math.max(0, Math.min(1, t / DURATION));
+        // Constant-acceleration physics curve s(p) = p^2 (0 -> -210 m visual rail)
+        const s = p * p;
+        const podZ = -12 - s * 195;
+        podGroup.position.z = podZ;
+
+        // Pod thruster brightens with velocity
+        const ex = podGroup.getObjectByName("exhaust");
+        if (ex) {
+          ex.scale.set(0.7 + p * 0.65, 0.35 + p * 1.4, 0.7 + p * 0.65);
+          ex.material.opacity = 0.25 + p * 0.65;
+        }
+
+        podGlowLight.position.set(0, DECK_Y + 1.1, podZ + 3.0);
+        podGlowLight.intensity = 22 + p * 95;
+
+        // Sequential pulsing superconducting stator coils strictly trailing/leading podZ
+        const numPerSide = coilsInst.userData.numPerSide;
+        const pitch = coilsInst.userData.pitch;
+        const tmpColor = new THREE.Color();
+        const hotAmber = new THREE.Color(4.0, 2.2, 0.75);
+        const hotCyan = new THREE.Color(0.6, 3.4, 4.6);
+        for (let i = 0; i < numPerSide; i++) {
+          const cz = -i * pitch - 1.3;
+          const dist = cz - podZ;
+          let color = coilBaseColors;
+          if (Math.abs(dist) < 16) {
+            const w = Math.max(0, 1.0 - Math.abs(dist) / 16);
+            color = tmpColor.copy(coilBaseColors).lerp(dist > 0 ? hotCyan : hotAmber, w * w);
+          }
+          coilsInst.setColorAt(i * 2, color);
+          coilsInst.setColorAt(i * 2 + 1, color);
+        }
+        coilsInst.instanceColor.needsUpdate = true;
+
+        streakLines.position.z = podZ + 18;
+        streakLines.material.opacity = Math.min(0.62, p * 0.85);
+
+        // Hero elevated 3/4 tracking dolly looking INSIDE the U-channel so bogie, rails & stator coils are clearly visible
+        camera.fov = 38 + p * 7;
+        camera.updateProjectionMatrix();
+        const camX = -8.6 + Math.sin(p * Math.PI) * 2.4;
+        const camY = DECK_Y + 4.6 - p * 0.5;
+        const camZ = podZ + 18.0 - p * 2.5;
+        camera.position.set(camX, camY, camZ);
+        camera.lookAt(0.0, DECK_Y + 0.85, podZ - 6.0);
+
+        // Damped acoustic micro-shake near Mach 1
+        if (p > 0.72) {
+          const dt = (p - 0.72) * 3.5;
+          camera.position.y += Math.sin(dt * 42) * 0.04 * (p - 0.72);
+        }
+
+        composer.render();
+      }
+
+      window.__hf = window.__hf || {};
+      window.__hf.buildReady = window.__hf.buildReady || {};
+      window.__hf.buildReady["maglev3d"] = buildReady;
+
+      window.__hfQA = () => {
+        if (!podGroup) return { ok: false, error: "not ready" };
+        podGroup.updateWorldMatrix(true, true);
+        const levGap = bogieMinY - deckInnerY;
+        const nanFound = [];
+        scene.traverse((o) => {
+          if (o.matrixWorld && o.matrixWorld.elements.some((v) => !Number.isFinite(v))) nanFound.push(o.name || o.type);
+        });
+        const checks = {
+          pierMinY,
+          deckInnerY: Number(deckInnerY.toFixed(4)),
+          bogieMinY: Number(bogieMinY.toFixed(4)),
+          levitationGapM: Number(levGap.toFixed(4)),
+          nanMatrices: nanFound.length,
+          triangles: renderer.info.render.triangles,
+          calls: renderer.info.render.calls,
+        };
+        const ok = Math.abs(pierMinY) < 0.02 && levGap >= 0.04 && levGap <= 0.09 && nanFound.length === 0;
+        return { ok, checks };
+      };
+
+      window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
+      const tl = gsap.timeline({ paused: true });
+      tl.to({}, { duration: DURATION });
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

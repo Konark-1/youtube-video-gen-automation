@@ -7,17 +7,19 @@
 1. **Concept & Channel Identity:**
    - **Flagship (`01-flagship-ip-channel`):** **Forensic Anime Science & Systems** (`9:45–10:30` `16:9` + `2–3×` `9:16` Shorts/week). Country = `India`, Language = `English (United States)`.
    - **Cashflow (`02-bounty-promo-channel`):** Clipping/bounty channel on Account 2.
-2. **Accounts & Compute Budget ($0 Paid Video API):**
-   - `colabA`: `konarkofficial@gmail.com` (**Jio Google AI Pro** — includes **0 Colab Pro compute units**; Free-Tier **T4 15 GB** only unless standalone Colab Pro is purchased)
-   - `colabB`: `konarksesto@gmail.com` (**Free-Tier T4 15 GB** unless standalone Colab Pro is purchased)
-   - **Local:** Windows laptop with **6 GB RTX 4050** (~5.0 GB usable VRAM) — primary engine for `DreamShaper-8` stills, `Kokoro-82M`/`Qwen3-TTS` audio, `faster-whisper`, and true 24fps `engine.js` animations.
-3. **Locked 2026 Studio Stack (Upgraded — Zero Cheap/PPT Components):**
-   - **Hero Video (`2×` Google AI Pro / Flow):** **Gemini Omni Flash 1.2** via Google Flow (`50 daily + 1,000 monthly` credits, 11–15s clips, 1080p upscale, up to 5 reference photos for character consistency). *(Veo 3.1 Preview & Sora are retired/banned.)*
-   - **Motion Graphics & HUDs (Primary):** **HyperFrames `0.10.63` (HTML/CSS/GSAP/SVG/Canvas)** + **Remotion** (`@remotion/captions`, `@remotion/maps`, `spring()`) + **Motion Canvas** (`yield*` procedural math/physics explainers). **Never** use static Manim Cairo dark-box slides or bare Ken Burns pans on static images.
-   - **3D Scenes:** **Three.js r186 PBR + HDRI lighting + Post-Processing** (`threejs-skills`) or **Blender Cel-Shading** (`mcp-for-blender`). **BANNED for hero shots:** boxy low-poly Kenney `.glb` models (`_assets_3d/` quarantined to `/legacy_assets/`).
-   - **Narration (Expressive Multi-Pace):** **`gemini-3.8-flash-tts`** / **Qwen3-TTS (`0.6B`/`1.7B` local RTX 4050)** / **Edge TTS** with acting direction & multi-speaker contrast. *(Flat single-voice `Kokoro-82M` and retired `Chatterbox` are deprecated for final masters.)*
-   - **Word-Level Kinetic Captions:** **`faster-whisper` (`large-v3-turbo` / `small` `int8` CUDA, `word_timestamps=True`)** → `words.json` → `workflows/captions_kinetic.py` (word-by-word highlighted kinetic `.ass` / HyperFrames / `@remotion/captions`).
-   - **BANNED Models:** `MMAudio` (`CC-BY-NC-4.0`), `640×360` SD 1.5 `AnimateDiff`, `Veo 3.1 Preview`, `Chatterbox`, low-poly Kenney `.glb` hero renders, raw copyrighted anime clips/manga scans (DMCA risk).
+2. **Accounts & Compute Budget ($0 Paid Video API — Conservative Free-Tier Planning):**
+   - `colabA`: `konarkofficial@gmail.com` (**Free-Tier T4 ~14.9 GB VRAM / ~12.7 GB host RAM**, Mon/Wed/Fri hero I2V batch via `LTX-2.5 distilled Q3_K_M`, 2.5h max session — zero Colab Pro assumption).
+   - `colabB`: `konarksesto@gmail.com` (**Free-Tier T4 ~14.9 GB VRAM / ~12.7 GB host RAM**, Tue/Thu fallback batch via `Wan 2.2 TI2V-5B Turbo Q8_0` + audio — never hot-swap after cooldowns!).
+   - **Optional Legal Multiplier:** Kaggle Notebooks (`30 hrs/wk`, `2× T4`, `32 GB` system RAM, headless).
+   - **Local:** Windows 11 laptop with **6 GB RTX 4050** — primary engine for **Three.js r188 + Poly Haven PBR + HDRI HyperFrames 3D**, `Z-Image-Turbo`/`FLUX.2-klein-4B` keyframes, `Stable Audio 3 Small SFX`, `ACE-Step 1.5` music, `faster-whisper` kinetic captions, and `Motion Canvas`/`Remotion`.
+3. **Locked 2026 Studio Stack (Upgraded — Zero Cheap/PPT/Potato Components):**
+   - **Hero Video (`2×` Google Flow Free Credits):** `100 cr/day` total — `Omni Flash 1.2` (`24 cr / 8s`) & `Veo 3.1 Lite` (`10 cr / 8s`). *(Veo 3.1 Preview, Veo 3.1 Fast/Quality, and Sora are retired/banned.)*
+   - **Colab T4 Quantized Hero I2V (`workflows/colab_t4_free_video_gen.py`):** **#1** `unsloth/LTX-2.5-GGUF` (`distilled/ltx-2.5-22b-distilled-Q3_K_M.gguf` or `UD-Q2_K_XL` w/ 48 kHz audio, 3-stage subprocess split, `FP16`/`SDPA`/`cudnn.benchmark=False`); **#2** `hum-ma/Wan2.2-TI2V-5B-Turbo-GGUF` (`Q8_0`, Apache 2.0).
+   - **Motion Graphics & HUDs (Primary):** **HyperFrames `0.10.63` (HTML/CSS/GSAP/SVG/Canvas)** + **Remotion** (`@remotion/captions`, `@remotion/maps`, `spring()`) + **Motion Canvas** (`yield*` procedural math/physics explainers).
+   - **3D Scenes (Zero Potato Graphics):** **Three.js r188 (`_libs_3d/`) + CC0 Poly Haven HDRIs & PBR textures (`_assets_pbr/`) + custom GLSL + `AgXToneMapping` + `EffectComposer`/`UnrealBloomPass`/`SMAAPass`/`OutputPass`** synced via `workflows/sync_3d_runtime.py`. **Mandatory pre-render gate:** `workflows/qa_3d_probe.py`. **BANNED for hero shots:** boxy low-poly Kenney `.glb` models & flat primitive rings!
+   - **Narration & Audio (Commercial-Safe):** **`gemini-3.1-flash-tts-preview` / `gemini-3.8-flash-tts`** (primary) + `Kokoro-82M` (draft/fallback) + `stabilityai/stable-audio-3-small-sfx` + `ACE-Step 1.5`.
+   - **Word-Level Kinetic Captions:** **`faster-whisper` (`large-v3-turbo`, CUDA `int8`, `word_timestamps=True`)** → `workflows/captions_kinetic.py` (`words.json` + word-highlighted `kinetic.ass`).
+   - **BANNED Models (NC / Retired / Low Quality):** `MMAudio V2`, `TangoFlux`, `ControlFoley`, `SonyResearch/Woosh`, `HunyuanVideo-1.5`, `XTTS-v2`, `F5-TTS`, `Fish Audio S2 Pro`, `640×360` SD 1.5 `AnimateDiff`, `Veo 3.1 Preview`, `Chatterbox`, low-poly Kenney `.glb` hero renders, raw copyrighted anime clips/manga scans (DMCA risk).
 4. **Strict Audio-First Execution Order:**
    1. Script + Human VO (`audio/`) → 2. `local_rtx4050_audio.py trim` → `align` → 3. `shard_and_merge.py shard` → 4. T4 Flux stills (`stills/`) + `zero-render/` → 5. Dual L4 `colab_l4_hero_gen.py` (`out_A/`, `out_B/`) → 6. `shard_and_merge.py merge` → `stitch_video.py` (`-14 LUFS`).
 5. **Locked Cinema, Anti-PPT & Zero-Regression Rules (`PRODUCTION_STANDARDS_BIBLE.md` §8 + `pre_flight_qa.py`):**

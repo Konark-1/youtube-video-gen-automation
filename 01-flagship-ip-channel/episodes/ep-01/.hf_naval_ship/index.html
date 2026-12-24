@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="assets/lib/gsap.min.js"></script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./assets/lib/three/build/three.module.js",
+          "three/addons/": "./assets/lib/three/examples/jsm/"
+        }
+      }
+    </script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body, #root { width: 1920px; height: 1080px; overflow: hidden; background: #0c1726; }
+      #gl-canvas { position: absolute; inset: 0; width: 1920px; height: 1080px; display: block; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="12.0" data-width="1920" data-height="1080">
+      <canvas id="gl-canvas" class="clip" data-start="0" data-duration="12.0" data-track-index="0" width="1920" height="1080"></canvas>
+    </div>
+
+    <script type="module">
+      import * as THREE from "three";
+      import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
+      import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+      import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+      import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+      import { SMAAPass } from "three/addons/postprocessing/SMAAPass.js";
+      import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+
+      const DURATION = 12.0;
+      const FIRE_T = 2.6;
+
+      function mulberry32(a) {
+        return function () {
+          let t = (a += 0x6d2b79f5);
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      const rand = mulberry32(9001);
+
+      const canvas = document.getElementById("gl-canvas");
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance", preserveDrawingBuffer: true });
+      renderer.setSize(1920, 1080, false);
+      renderer.setPixelRatio(1);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.AgXToneMapping;
+      renderer.toneMappingExposure = 0.98;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFShadowMap;
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x162436);
+      scene.fog = new THREE.FogExp2(0x1d2d40, 0.0022);
+
+      const camera = new THREE.PerspectiveCamera(35, 1920 / 1080, 0.3, 1600);
+
+      const rt = new THREE.WebGLRenderTarget(1920, 1080, { type: THREE.HalfFloatType, samples: 0 });
+      const composer = new EffectComposer(renderer, rt);
+      composer.addPass(new RenderPass(scene, camera));
+      composer.addPass(new UnrealBloomPass(new THREE.Vector2(1920, 1080), 0.5, 0.42, 1.08));
+      composer.addPass(new SMAAPass(1920, 1080));
+      composer.addPass(new OutputPass());
+
+      // Low dramatic golden-cold maritime key light
+      const sun = new THREE.DirectionalLight(0xffe0b8, 4.4);
+      sun.position.set(80, 48, 65);
+      sun.castShadow = true;
+      sun.shadow.mapSize.set(2048, 2048);
+      sun.shadow.camera.near = 10;
+      sun.shadow.camera.far = 360;
+      const sc = 90;
+      sun.shadow.camera.left = -sc;
+      sun.shadow.camera.right = sc;
+      sun.shadow.camera.top = sc;
+      sun.shadow.camera.bottom = -sc;
+      sun.shadow.bias = -0.0004;
+      sun.shadow.normalBias = 0.04;
+      scene.add(sun);
+
+      scene.add(new THREE.HemisphereLight(0x88b4e0, 0x0a1c2e, 0.85));
+
+      const flashCyan = new THREE.PointLight(0x82e4ff, 0, 140, 2);
+      const flashAmber = new THREE.PointLight(0xff9238, 0, 85, 2);
+      scene.add(flashCyan, flashAmber);
+
+      // Shared JS Gerstner wave height function so SHIP BUOYANCY matches GLSL OCEAN 1:1!
+      const WAVES = [
+        { dir: [1.0, 0.15], amp: 0.42, freq: 0.085, speed: 1.5 },
+        { dir: [0.65, 0.76], amp: 0.28, freq: 0.13, speed: 1.9 },
+        { dir: [-0.4, 0.91], amp: 0.18, freq: 0.21, speed: 2.3 },
+        { dir: [0.85, -0.52], amp: 0.12, freq: 0.34, speed: 2.9 },
+      ];
+      function getOceanHeight(x, z, t) {
+        let y = 0;
+        for (const w of WAVES) {
+          const ph = (x * w.dir[0] + z * w.dir[1]) * w.freq + t * w.speed;
+          y += Math.sin(ph) * w.amp;
+        }
+        return y;
+      }
+
+      const texLoader = new THREE.TextureLoader();
+      const hdrLoader = new HDRLoader();
+      function loadMetalPBR() {
+        const load = (n, srgb = false) =>
+          new Promise((res, rej) => {
+            texLoader.load(
+              `assets/pbr/textures/metal_plate/${n}.jpg`,
+              (t) => {
+                t.wrapS = t.wrapT = THREE.RepeatWrapping;
+                t.repeat.set(6, 2);
+                if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+                t.anisotropy = 4;
+                res(t);
+              },
+              undefined,
+              rej
+            );
+          });
+        return Promise.all([load("diffuse", true), load("nor_gl", false), load("rough", false), load("ao", false)]);
+      }
+
+      let shipRoot, turretYaw, barrelPivot, barrelSlide, slugGroup, machCone, plasmaFlash, shockRing, sparkInst, sparkData, oceanMat;
+      let hullMinY = 0;
+      let turretDeltaY = 0;
+
+      const buildReady = Promise.all([
+        new Promise((res, rej) => hdrLoader.load("assets/pbr/hdri/industrial_sunset_02_puresky_1k.hdr", res, undefined, rej)),
+        loadMetalPBR(),
+      ]).then(([hdrTex, metal]) => {
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        hdrTex.mapping = THREE.EquirectangularReflectionMapping;
+        scene.environment = pmrem.fromEquirectangular(hdrTex).texture;
+        scene.environmentIntensity = 0.9;
+        scene.background = hdrTex;
+        pmrem.dispose();
+
+        // 1. Custom GLSL Animated Dark-Ocean Shader with Kelvin V-Wake & Muzzle Shock Dimple!
+        const oceanGeo = new THREE.PlaneGeometry(1800, 1800, 220, 220);
+        oceanGeo.rotateX(-Math.PI / 2);
+        oceanMat = new THREE.ShaderMaterial({
+          uniforms: {
+            uTime: { value: 0 },
+            uFireAge: { value: -1 },
+            uMuzzlePos: { value: new THREE.Vector3(34, 0, 0) },
+            uSunDir: { value: new THREE.Vector3(0.68, 0.42, 0.58).normalize() },
+            uDeep: { value: new THREE.Color(0x020c1a) },
+            uShallow: { value: new THREE.Color(0x072642) },
+            uSkyColor: { value: new THREE.Color(0x28435e) },
+            uSunColor: { value: new THREE.Color(0xffe1b0) },
+          },
+          vertexShader: /* glsl */ `
+            uniform float uTime;
+            uniform float uFireAge;
+            uniform vec3 uMuzzlePos;
+            varying vec3 vWorldPos;
+            varying float vWaveH;
+            varying float vShockRing;
+            varying vec3 vWaveN;
+
+            float waveSum(vec2 p, float t) {
+              float y = 0.0;
+              y += sin(dot(p, vec2(1.0, 0.15)) * 0.085 + t * 1.5) * 0.42;
+              y += sin(dot(p, vec2(0.65, 0.76)) * 0.13 + t * 1.9) * 0.28;
+              y += sin(dot(p, vec2(-0.4, 0.91)) * 0.21 + t * 2.3) * 0.18;
+              y += sin(dot(p, vec2(0.85, -0.52)) * 0.34 + t * 2.9) * 0.12;
+              y += sin(dot(p, vec2(-0.72, -0.69)) * 0.62 + t * 3.4) * 0.055;
+              return y;
+            }
+
+            void main() {
+              vec3 pos = position;
+              float eps = 0.35;
+              float h = waveSum(pos.xz, uTime);
+              float hx = waveSum(pos.xz + vec2(eps, 0.0), uTime);
+              float hz = waveSum(pos.xz + vec2(0.0, eps), uTime);
+              vWaveN = normalize(vec3(h - hx, eps, h - hz));
+              float sRing = 0.0;
+              if (uFireAge >= 0.0 && uFireAge < 4.5) {
+                float d = length(pos.xz - uMuzzlePos.xz);
+                float ringR = 4.0 + uFireAge * 26.0;
+                float band = exp(-pow((d - ringR) / 4.2, 2.0)) * exp(-uFireAge * 0.75);
+                h += band * 1.05;
+                sRing = band;
+              }
+              pos.y += h;
+              vWaveH = h;
+              vShockRing = sRing;
+              vec4 wp = modelMatrix * vec4(pos, 1.0);
+              vWorldPos = wp.xyz;
+              gl_Position = projectionMatrix * viewMatrix * wp;
+            }
+          `,
+          fragmentShader: /* glsl */ `
+            uniform float uTime;
+            uniform vec3 uSunDir;
+            uniform vec3 uDeep;
+            uniform vec3 uShallow;
+            uniform vec3 uSkyColor;
+            uniform vec3 uSunColor;
+            varying vec3 vWorldPos;
+            varying float vWaveH;
+            varying float vShockRing;
+            varying vec3 vWaveN;
+
+            void main() {
+              vec3 N = normalize(vWaveN);
+              // Add fine crisp ripple perturbation in fragment shader
+              float r1 = sin(vWorldPos.x * 1.7 + uTime * 3.1) * cos(vWorldPos.z * 1.9 - uTime * 2.4) * 0.08;
+              float r2 = sin(vWorldPos.x * 3.9 - vWorldPos.z * 3.2 + uTime * 4.5) * 0.045;
+              N = normalize(N + vec3(r1 + r2, 0.0, r1 - r2));
+              vec3 V = normalize(cameraPosition - vWorldPos);
+              vec3 H = normalize(uSunDir + V);
+              float fres = pow(1.0 - max(dot(N, V), 0.0), 3.6);
+              float spec = pow(max(dot(N, H), 0.0), 220.0);
+
+              vec3 baseCol = mix(uDeep, uShallow, smoothstep(-0.75, 0.85, vWaveH));
+              vec3 col = mix(baseCol, uSkyColor, fres * 0.72) + uSunColor * spec * 2.8;
+
+              // Analytic Kelvin V-wake foam behind ship (ship sails along +X, bow at +40)
+              float aft = 28.0 - vWorldPos.x;
+              float wake = 0.0;
+              if (aft > -10.0) {
+                float armDist = abs(abs(vWorldPos.z) - max(0.0, aft) * 0.35);
+                float vMask = exp(-pow(armDist / 2.2, 2.0)) * smoothstep(-10.0, 20.0, aft) * exp(-aft * 0.008);
+                float propMask = exp(-pow(vWorldPos.z / 4.2, 2.0)) * smoothstep(-6.0, 12.0, aft) * exp(-aft * 0.015);
+                float ripple = 0.55 + 0.45 * sin(vWorldPos.x * 0.8 - uTime * 5.0 + vWorldPos.z * 1.1);
+                wake = (vMask * 0.65 + propMask * 0.55) * ripple;
+              }
+              // Hull waterline collar foam
+              float collar = exp(-pow((abs(vWorldPos.z) - 6.8) / 1.4, 2.0)) * smoothstep(-32.0, -24.0, vWorldPos.x) * (1.0 - smoothstep(26.0, 38.0, vWorldPos.x));
+              // Crest foam + muzzle shock ring foam
+              float crestFoam = smoothstep(0.62, 0.92, vWaveH) * 0.42;
+              float foam = clamp(wake + collar * 0.55 + crestFoam + vShockRing * 0.9, 0.0, 1.0);
+              col = mix(col, vec3(0.84, 0.91, 0.96), foam * 0.78);
+
+              // Subtle horizon fog blend
+              float fogF = 1.0 - exp(-pow(length(cameraPosition - vWorldPos) * 0.0014, 2.0));
+              col = mix(col, vec3(0.09, 0.14, 0.21), clamp(fogF, 0.0, 0.92));
+              gl_FragColor = vec4(col, 1.0);
+            }
+          `,
+        });
+        const ocean = new THREE.Mesh(oceanGeo, oceanMat);
+        scene.add(ocean);
+
+        // 2. Parametric DDG-1000 Stealth Destroyer Hull (100% modern steel hull — ZERO wooden pirate ship!)
+        shipRoot = new THREE.Group();
+        const hullMat = new THREE.MeshStandardMaterial({
+          color: 0x4b5563,
+          normalMap: metal[1],
+          roughnessMap: metal[2],
+          normalScale: new THREE.Vector2(0.45, 0.45),
+          metalness: 0.48,
+          roughness: 0.46,
+        });
+        const bootMat = new THREE.MeshStandardMaterial({ color: 0x2e2121, roughness: 0.75, metalness: 0.1 });
+        const bridgeGlassMat = new THREE.MeshPhysicalMaterial({ color: 0x071018, metalness: 0.2, roughness: 0.04, envMapIntensity: 2.0 });
+        const gunMetalMat = new THREE.MeshStandardMaterial({ color: 0x2a313a, metalness: 0.82, roughness: 0.36 });
+        const copperMat = new THREE.MeshStandardMaterial({
+          color: 0xcf7c42,
+          metalness: 0.95,
+          roughness: 0.22,
+          emissive: 0x38bdf8,
+          emissiveIntensity: 0.0,
+        });
+
+        // Wave-piercing tumblehome hull profile (pointing along +X!)
+        const hullShape = new THREE.Shape();
+        hullShape.moveTo(-36, -6.2);
+        hullShape.lineTo(18, -7.2);
+        hullShape.lineTo(38, 0.0); // Sharp wave-piercing bow
+        hullShape.lineTo(18, 7.2);
+        hullShape.lineTo(-36, 6.2);
+        hullShape.closePath();
+
+        const hullGeo = new THREE.ExtrudeGeometry(hullShape, { depth: 9.2, bevelEnabled: true, bevelThickness: 0.55, bevelSize: 0.35, bevelSegments: 2 });
+        hullGeo.rotateX(-Math.PI / 2);
+        // Shift hull so keel is submerged at Y = -4.0 m and main deck sits at Y = +5.2 m!
+        hullGeo.translate(0, -4.0, 0);
+        const hullMesh = new THREE.Mesh(hullGeo, hullMat);
+        hullMesh.castShadow = true;
+        hullMesh.receiveShadow = true;
+        shipRoot.add(hullMesh);
+
+        // Dark anti-fouling waterline boot-top stripe
+        const stripeGeo = new THREE.ExtrudeGeometry(hullShape, { depth: 1.6, bevelEnabled: false });
+        stripeGeo.rotateX(-Math.PI / 2);
+        stripeGeo.scale(1.01, 1.0, 1.01);
+        stripeGeo.translate(0, -0.8, 0);
+        shipRoot.add(new THREE.Mesh(stripeGeo, bootMat));
+
+        // Faceted stealth pyramid deckhouse
+        const deckShape = new THREE.Shape();
+        deckShape.moveTo(-20, -4.8);
+        deckShape.lineTo(8, -4.6);
+        deckShape.lineTo(13, 0);
+        deckShape.lineTo(8, 4.6);
+        deckShape.lineTo(-20, 4.8);
+        deckShape.closePath();
+        const deckGeo = new THREE.ExtrudeGeometry(deckShape, { depth: 9.8, bevelEnabled: true, bevelThickness: 0.6, bevelSize: 0.4, bevelSegments: 2 });
+        deckGeo.rotateX(-Math.PI / 2);
+        deckGeo.translate(0, 5.2, 0);
+        const deckHouse = new THREE.Mesh(deckGeo, hullMat);
+        deckHouse.castShadow = true;
+        deckHouse.receiveShadow = true;
+        shipRoot.add(deckHouse);
+
+        // Recessed bridge windows + radar array panels + exhaust stacks + VLS missile hatches + mast spire
+        const bridgeWin = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.35, 6.2), bridgeGlassMat);
+        bridgeWin.position.set(11.1, 11.4, 0);
+        shipRoot.add(bridgeWin);
+        const spyMat = new THREE.MeshStandardMaterial({ color: 0x222a33, metalness: 0.6, roughness: 0.35 });
+        for (const sz of [-4.65, 4.65]) {
+          const panel = new THREE.Mesh(new THREE.BoxGeometry(5.4, 3.2, 0.28), spyMat);
+          panel.position.set(2.0, 10.6, sz);
+          shipRoot.add(panel);
+        }
+        const stack = new THREE.Mesh(new THREE.BoxGeometry(5.2, 2.4, 4.8), spyMat);
+        stack.position.set(-12.5, 16.0, 0);
+        shipRoot.add(stack);
+        // VLS deck missile hatch grid along foredeck sides
+        const hatchGeo = new THREE.BoxGeometry(1.3, 0.16, 1.3);
+        for (let r = 0; r < 4; r++) {
+          for (const sz of [-5.2, -3.5, 3.5, 5.2]) {
+            const h = new THREE.Mesh(hatchGeo, spyMat);
+            h.position.set(15.5 - r * 1.9, 5.78, sz);
+            shipRoot.add(h);
+          }
+        }
+        // Hull pennant number & recessed anchor pocket detail
+        const railEdgeMat = new THREE.MeshStandardMaterial({ color: 0x1e252e, metalness: 0.7, roughness: 0.4 });
+        const keelTrim = new THREE.Mesh(new THREE.BoxGeometry(52, 0.65, 0.25), railEdgeMat);
+        keelTrim.position.set(-6, 1.1, 7.22);
+        const keelTrimP = keelTrim.clone();
+        keelTrimP.position.z = -7.22;
+        shipRoot.add(keelTrim, keelTrimP);
+        const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.9, 9.5, 4), hullMat);
+        mast.position.set(-4.0, 19.6, 0);
+        mast.rotation.y = Math.PI / 4;
+        shipRoot.add(mast);
+        const radarCross = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.45, 5.2), spyMat);
+        radarCross.position.set(-4.0, 21.8, 0);
+        shipRoot.add(radarCross);
+
+        // Helipad deck pad markings on stern
+        const heliPad = new THREE.Mesh(
+          new THREE.RingGeometry(3.4, 3.8, 32),
+          new THREE.MeshBasicMaterial({ color: 0xe2e8f0, side: THREE.DoubleSide })
+        );
+        heliPad.rotation.x = -Math.PI / 2;
+        heliPad.position.set(-28.5, 5.77, 0);
+        shipRoot.add(heliPad);
+
+        // 3. Hero Articulated 32 MJ Twin-Rail EM Turret mounted strictly onto foredeck Y = 5.75
+        const DECK_MOUNT_Y = 5.75;
+        turretYaw = new THREE.Group();
+        turretYaw.position.set(20.0, DECK_MOUNT_Y, 0);
+
+        const cupola = new THREE.Mesh(new THREE.BoxGeometry(6.8, 2.8, 4.4), hullMat);
+        cupola.position.y = 1.4;
+        cupola.castShadow = true;
+        turretYaw.add(cupola);
+
+        barrelPivot = new THREE.Group();
+        barrelPivot.position.set(1.2, 1.9, 0);
+        barrelPivot.rotation.z = 0.22; // Elevated +12.6° firing angle L -> R (+X)
+
+        barrelSlide = new THREE.Group();
+        // Twin parallel copper-tungsten conductor rails (exposed glowing gap!)
+        const railL = new THREE.Mesh(new THREE.BoxGeometry(12.2, 0.34, 0.22), copperMat);
+        railL.position.set(6.1, 0, -0.26);
+        const railR = railL.clone();
+        railR.position.z = 0.26;
+        barrelSlide.add(railL, railR);
+
+        // Segmented ceramic-steel containment hoops clamped along barrel
+        const hoopGeo = new THREE.BoxGeometry(0.42, 0.96, 1.28);
+        const hoops = new THREE.InstancedMesh(hoopGeo, gunMetalMat, 14);
+        const hd = new THREE.Object3D();
+        for (let i = 0; i < 14; i++) {
+          hd.position.set(1.0 + i * 0.82, 0, 0);
+          hd.updateMatrix();
+          hoops.setMatrixAt(i, hd.matrix);
+        }
+        barrelSlide.add(hoops);
+
+        // Ionized plasma muzzle plume (AdditiveBlending HDR)
+        const flashMat = new THREE.MeshBasicMaterial({
+          color: new THREE.Color(1.4, 3.6, 4.8),
+          transparent: true,
+          opacity: 0,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        });
+        plasmaFlash = new THREE.Mesh(new THREE.ConeGeometry(2.6, 12.0, 20, 1, true), flashMat);
+        plasmaFlash.rotation.z = Math.PI / 2;
+        plasmaFlash.position.set(17.5, 0, 0);
+        barrelSlide.add(plasmaFlash);
+
+        barrelPivot.add(barrelSlide);
+        turretYaw.add(barrelPivot);
+        shipRoot.add(turretYaw);
+
+        shipRoot.updateWorldMatrix(true, true);
+        hullMinY = new THREE.Box3().setFromObject(hullMesh).min.y;
+        const turretMinY = new THREE.Box3().setFromObject(cupola).min.y;
+        turretDeltaY = turretMinY - DECK_MOUNT_Y;
+        scene.add(shipRoot);
+
+        // 4. Mach-7 Tungsten Dart + 8.2° Oblique Mach Cone
+        slugGroup = new THREE.Group();
+        const dart = new THREE.Mesh(
+          new THREE.ConeGeometry(0.22, 2.2, 12),
+          new THREE.MeshBasicMaterial({ color: new THREE.Color(4.0, 2.6, 0.9) })
+        );
+        dart.rotation.z = -Math.PI / 2;
+        slugGroup.add(dart);
+
+        const coneMat = new THREE.ShaderMaterial({
+          transparent: true,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+          side: THREE.DoubleSide,
+          vertexShader: /* glsl */ `
+            varying vec3 vN;
+            varying vec3 vV;
+            varying vec2 vUv;
+            void main() {
+              vUv = uv;
+              vec4 wp = modelMatrix * vec4(position, 1.0);
+              vN = normalize(mat3(modelMatrix) * normal);
+              vV = normalize(cameraPosition - wp.xyz);
+              gl_Position = projectionMatrix * viewMatrix * wp;
+            }
+          `,
+          fragmentShader: /* glsl */ `
+            varying vec3 vN;
+            varying vec3 vV;
+            varying vec2 vUv;
+            void main() {
+              float fres = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.1);
+              vec3 col = mix(vec3(0.45, 1.6, 2.6), vec3(2.4, 1.3, 0.45), vUv.y);
+              float fade = smoothstep(0.0, 0.9, vUv.y) * (1.0 - smoothstep(0.92, 1.0, vUv.y));
+              gl_FragColor = vec4(col * (0.9 + fres), fres * fade * 0.78);
+            }
+          `,
+        });
+        machCone = new THREE.Mesh(new THREE.ConeGeometry(2.6, 18.0, 28, 1, true), coneMat);
+        machCone.rotation.z = Math.PI / 2; // Sharp tip forward (+X)
+        machCone.position.set(-8.5, 0, 0);
+        slugGroup.add(machCone);
+        slugGroup.visible = false;
+        scene.add(slugGroup);
+
+        // Expanding muzzle shock ring
+        shockRing = new THREE.Mesh(
+          new THREE.TorusGeometry(1.0, 0.14, 12, 48),
+          new THREE.MeshBasicMaterial({ color: new THREE.Color(1.4, 2.8, 3.6), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })
+        );
+        shockRing.rotation.y = Math.PI / 2;
+        scene.add(shockRing);
+
+        // 180 ballistic spark streaks
+        const sparkGeo = new THREE.BoxGeometry(0.9, 0.08, 0.08);
+        const sparkMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(4.0, 2.2, 0.7) });
+        sparkInst = new THREE.InstancedMesh(sparkGeo, sparkMat, 180);
+        sparkData = [];
+        for (let i = 0; i < 180; i++) {
+          sparkData.push({
+            vx: 28 + rand() * 55,
+            vy: (rand() - 0.35) * 26,
+            vz: (rand() - 0.5) * 26,
+          });
+        }
+        sparkInst.visible = false;
+        scene.add(sparkInst);
+
+        renderAt(0);
+      });
+
+      const tmpObj = new THREE.Object3D();
+      const muzzleWorld = new THREE.Vector3();
+      const muzzleDir = new THREE.Vector3();
+
+      function renderAt(t) {
+        if (!shipRoot) return;
+        const p = Math.max(0, Math.min(1, t / DURATION));
+        oceanMat.uniforms.uTime.value = t;
+
+        // Deterministic Gerstner buoyancy: sample ocean at bow, stern, port, starboard
+        const hBow = getOceanHeight(30, 0, t);
+        const hStern = getOceanHeight(-30, 0, t);
+        const hPort = getOceanHeight(0, -7, t);
+        const hStbd = getOceanHeight(0, 7, t);
+        const heave = (hBow + hStern + hPort + hStbd) * 0.25;
+        let pitch = Math.atan2(hBow - hStern, 60);
+        const roll = Math.atan2(hPort - hStbd, 14);
+
+        const fireAge = t - FIRE_T;
+        oceanMat.uniforms.uFireAge.value = fireAge;
+
+        // Barrel recoil + ship rocking backward after 32 MJ shot
+        let recoil = 0;
+        if (fireAge >= 0) {
+          recoil = -0.9 * Math.exp(-fireAge * 4.5) * Math.min(1, fireAge * 25);
+          pitch += 0.018 * Math.exp(-fireAge * 2.2) * Math.sin(fireAge * 8.0);
+        }
+        barrelSlide.position.x = recoil;
+        shipRoot.position.y = heave;
+        shipRoot.rotation.set(roll * 0.75, 0, pitch);
+        shipRoot.updateWorldMatrix(true, true);
+
+        // Compute exact world muzzle position & barrel forward vector
+        muzzleWorld.set(12.2, 0, 0);
+        barrelSlide.localToWorld(muzzleWorld);
+        muzzleDir.set(1, 0, 0).applyQuaternion(barrelPivot.getWorldQuaternion(new THREE.Quaternion())).normalize();
+        oceanMat.uniforms.uMuzzlePos.value.copy(muzzleWorld);
+
+        if (fireAge >= 0 && fireAge < 0.85) {
+          const fEnv = Math.exp(-fireAge * 8.5);
+          plasmaFlash.material.opacity = fEnv;
+          plasmaFlash.scale.set(0.8 + fireAge * 3.2, 0.8 + fireAge * 2.6, 0.8 + fireAge * 2.6);
+          flashCyan.position.copy(muzzleWorld).addScaledVector(muzzleDir, 2.5);
+          flashCyan.intensity = fEnv * 3200;
+          flashAmber.position.copy(muzzleWorld).addScaledVector(muzzleDir, 1.0);
+          flashAmber.intensity = fEnv * 1800;
+
+          shockRing.position.copy(muzzleWorld).addScaledVector(muzzleDir, 2.0 + fireAge * 14);
+          shockRing.scale.setScalar(1.0 + fireAge * 14.0);
+          shockRing.material.opacity = Math.max(0, 0.9 - fireAge * 1.6);
+          shockRing.visible = true;
+        } else {
+          plasmaFlash.material.opacity = 0;
+          flashCyan.intensity = 0;
+          flashAmber.intensity = 0;
+          shockRing.visible = false;
+        }
+
+        // Mach-7 slug streaking along exact barrel vector
+        if (fireAge >= 0) {
+          slugGroup.visible = true;
+          const dist = fireAge * 95.0; // Cinematic Mach-7 tracking speed
+          slugGroup.position.copy(muzzleWorld).addScaledVector(muzzleDir, dist);
+          slugGroup.quaternion.copy(barrelPivot.getWorldQuaternion(new THREE.Quaternion()));
+          sparkInst.visible = fireAge < 2.2;
+          if (sparkInst.visible) {
+            for (let i = 0; i < sparkData.length; i++) {
+              const s = sparkData[i];
+              tmpObj.position.set(
+                muzzleWorld.x + s.vx * fireAge,
+                Math.max(0.1, muzzleWorld.y + s.vy * fireAge - 4.9 * fireAge * fireAge),
+                muzzleWorld.z + s.vz * fireAge
+              );
+              tmpObj.rotation.set(0, 0, Math.atan2(s.vy - 9.8 * fireAge, s.vx));
+              tmpObj.updateMatrix();
+              sparkInst.setMatrixAt(i, tmpObj.matrix);
+            }
+            sparkInst.instanceMatrix.needsUpdate = true;
+          }
+        } else {
+          slugGroup.visible = false;
+          sparkInst.visible = false;
+        }
+
+        // Hero low maritime tracking angle — stays locked on the destroyer & railgun turret!
+        let camX = 62 - p * 44; // Sweep smoothly from bow-3/4 -> broadside-3/4
+        let camY = 14.0 + Math.sin(p * Math.PI) * 3.5;
+        let camZ = 48 - p * 6.0;
+        if (fireAge >= 0.08 && fireAge < 0.85) {
+          const se = Math.exp(-(fireAge - 0.08) * 5.0);
+          camY += Math.sin(fireAge * 45) * 0.45 * se;
+          camX += Math.cos(fireAge * 38) * 0.25 * se;
+        }
+        camera.position.set(camX, camY, camZ);
+        camera.lookAt(12 + (fireAge > 0 && fireAge < 1.5 ? fireAge * 6 : 0), 7.5, 0);
+
+        composer.render();
+      }
+
+      window.__hf = window.__hf || {};
+      window.__hf.buildReady = window.__hf.buildReady || {};
+      window.__hf.buildReady["naval3d"] = buildReady;
+
+      window.__hfQA = () => {
+        if (!shipRoot) return { ok: false, error: "not ready" };
+        const nanFound = [];
+        scene.traverse((o) => {
+          if (o.matrixWorld && o.matrixWorld.elements.some((v) => !Number.isFinite(v))) nanFound.push(o.name || o.type);
+        });
+        const checks = {
+          hullKeelY: Number(hullMinY.toFixed(4)),
+          turretDeltaY: Number(turretDeltaY.toFixed(4)),
+          nanMatrices: nanFound.length,
+          triangles: renderer.info.render.triangles,
+        };
+        const ok = hullMinY < -2.0 && Math.abs(turretDeltaY) < 0.05 && nanFound.length === 0;
+        return { ok, checks };
+      };
+
+      window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
+      const tl = gsap.timeline({ paused: true });
+      tl.to({}, { duration: DURATION });
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

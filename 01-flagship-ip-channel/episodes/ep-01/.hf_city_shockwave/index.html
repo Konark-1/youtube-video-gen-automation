@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="assets/lib/gsap.min.js"></script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./assets/lib/three/build/three.module.js",
+          "three/addons/": "./assets/lib/three/examples/jsm/"
+        }
+      }
+    </script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body, #root { width: 1920px; height: 1080px; overflow: hidden; background: #101620; }
+      #gl-canvas { position: absolute; inset: 0; width: 1920px; height: 1080px; display: block; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="10.0" data-width="1920" data-height="1080">
+      <canvas id="gl-canvas" class="clip" data-start="0" data-duration="10.0" data-track-index="0" width="1920" height="1080"></canvas>
+    </div>
+
+    <script type="module">
+      import * as THREE from "three";
+      import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
+      import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+      import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+      import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+      import { SMAAPass } from "three/addons/postprocessing/SMAAPass.js";
+      import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+
+      const DURATION = 10.0;
+      const ROAD_HALF_W = 10.5;
+      const CURB_Y = 0.18;
+
+      function mulberry32(a) {
+        return function () {
+          let t = (a += 0x6d2b79f5);
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      const rand = mulberry32(4242);
+
+      const canvas = document.getElementById("gl-canvas");
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance", preserveDrawingBuffer: true });
+      renderer.setSize(1920, 1080, false);
+      renderer.setPixelRatio(1);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 0.96;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFShadowMap;
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x283240);
+      scene.fog = new THREE.FogExp2(0x3a4656, 0.0062);
+
+      const camera = new THREE.PerspectiveCamera(40, 1920 / 1080, 0.2, 420);
+
+      const rt = new THREE.WebGLRenderTarget(1920, 1080, { type: THREE.HalfFloatType, samples: 0 });
+      const composer = new EffectComposer(renderer, rt);
+      composer.addPass(new RenderPass(scene, camera));
+      composer.addPass(new UnrealBloomPass(new THREE.Vector2(1920, 1080), 0.36, 0.4, 1.15));
+      composer.addPass(new SMAAPass(1920, 1080));
+      composer.addPass(new OutputPass());
+
+      // Sun slicing diagonally down the concrete/glass canyon
+      const sun = new THREE.DirectionalLight(0xfff0d4, 3.8);
+      sun.position.set(34, 62, 28);
+      sun.castShadow = true;
+      sun.shadow.mapSize.set(2048, 2048);
+      sun.shadow.camera.near = 10;
+      sun.shadow.camera.far = 240;
+      const sc = 70;
+      sun.shadow.camera.left = -sc;
+      sun.shadow.camera.right = sc;
+      sun.shadow.camera.top = sc;
+      sun.shadow.camera.bottom = -sc;
+      sun.shadow.bias = -0.0004;
+      sun.shadow.normalBias = 0.04;
+      scene.add(sun);
+
+      scene.add(new THREE.HemisphereLight(0x88a8cc, 0x262b33, 0.9));
+
+      // Dynamic amber pressure flash traveling inside the shock front
+      const flashLight = new THREE.PointLight(0xff9c4a, 0, 95, 2);
+      scene.add(flashLight);
+
+      const texLoader = new THREE.TextureLoader();
+      const hdrLoader = new HDRLoader();
+
+      function loadPBR(base, rx, ry) {
+        const load = (n, srgb = false) =>
+          new Promise((res, rej) => {
+            texLoader.load(
+              `${base}/${n}.jpg`,
+              (t) => {
+                t.wrapS = t.wrapT = THREE.RepeatWrapping;
+                t.repeat.set(rx, ry);
+                if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+                t.anisotropy = 4;
+                res(t);
+              },
+              undefined,
+              rej
+            );
+          });
+        return Promise.all([load("diffuse", true), load("nor_gl", false), load("rough", false), load("ao", false)]);
+      }
+
+      // Soft FBM radial smoke/condensation sprite CanvasTexture
+      function makeSmokeTexture() {
+        const c = document.createElement("canvas");
+        c.width = c.height = 256;
+        const ctx = c.getContext("2d");
+        const grad = ctx.createRadialGradient(128, 128, 8, 128, 128, 124);
+        grad.addColorStop(0.0, "rgba(235, 244, 252, 0.72)");
+        grad.addColorStop(0.38, "rgba(195, 210, 224, 0.42)");
+        grad.addColorStop(0.75, "rgba(140, 154, 170, 0.14)");
+        grad.addColorStop(1.0, "rgba(110, 120, 132, 0.0)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 256, 256);
+        // Add subtle wisps
+        for (let i = 0; i < 18; i++) {
+          const x = 60 + rand() * 136;
+          const y = 60 + rand() * 136;
+          const r = 24 + rand() * 44;
+          const g = ctx.createRadialGradient(x, y, 2, x, y, r);
+          g.addColorStop(0, "rgba(255,255,255,0.16)");
+          g.addColorStop(1, "rgba(255,255,255,0.0)");
+          ctx.fillStyle = g;
+          ctx.fillRect(x - r, y - r, r * 2, r * 2);
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+      }
+
+      // Painted road markings CanvasTexture (dashed center + lane lines)
+      function makeRoadOverlay() {
+        const c = document.createElement("canvas");
+        c.width = 1024;
+        c.height = 1024;
+        const ctx = c.getContext("2d");
+        ctx.clearRect(0, 0, 1024, 1024);
+        // Solid outer shoulder lines
+        ctx.fillStyle = "rgba(235, 240, 245, 0.78)";
+        ctx.fillRect(46, 0, 16, 1024);
+        ctx.fillRect(962, 0, 16, 1024);
+        // Double amber center divider
+        ctx.fillStyle = "rgba(245, 180, 56, 0.85)";
+        ctx.fillRect(496, 0, 12, 1024);
+        ctx.fillRect(516, 0, 12, 1024);
+        // Dashed inner lanes
+        ctx.fillStyle = "rgba(235, 240, 245, 0.72)";
+        for (let y = 0; y < 1024; y += 128) {
+          ctx.fillRect(272, y + 18, 12, 68);
+          ctx.fillRect(740, y + 18, 12, 68);
+        }
+        const t = new THREE.CanvasTexture(c);
+        t.wrapS = t.wrapT = THREE.RepeatWrapping;
+        t.repeat.set(1, 16);
+        t.colorSpace = THREE.SRGBColorSpace;
+        return t;
+      }
+
+      // Office building lit/unlit window facade CanvasTexture
+      function makeWindowTexture(seed) {
+        const r = mulberry32(seed);
+        const c = document.createElement("canvas");
+        c.width = 256;
+        c.height = 512;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#18212e";
+        ctx.fillRect(0, 0, 256, 512);
+        const cols = 6;
+        const rows = 16;
+        const cw = 256 / cols;
+        const ch = 512 / rows;
+        for (let gy = 0; gy < rows; gy++) {
+          for (let gx = 0; gx < cols; gx++) {
+            const lit = r() > 0.62;
+            const warm = r() > 0.35;
+            ctx.fillStyle = lit
+              ? warm ? `rgba(255, 214, 150, ${0.42 + r() * 0.45})` : `rgba(170, 218, 255, ${0.38 + r() * 0.4})`
+              : `rgba(18, 28, 42, 0.95)`;
+            ctx.fillRect(gx * cw + 5, gy * ch + 5, cw - 10, ch - 10);
+          }
+        }
+        const t = new THREE.CanvasTexture(c);
+        t.colorSpace = THREE.SRGBColorSpace;
+        return t;
+      }
+
+      let shockGroup, shockShaderMat, vaporSprites, dustSprites, glassInst, glassData, missile;
+      let buildingMinY = 0;
+      let glassShatteredEnd = 0;
+
+      const buildReady = Promise.all([
+        new Promise((res, rej) => hdrLoader.load("assets/pbr/hdri/kloofendal_48d_partly_cloudy_puresky_1k.hdr", res, undefined, rej)),
+        loadPBR("assets/pbr/textures/asphalt_02", 4, 24),
+        loadPBR("assets/pbr/textures/concrete_pavement", 2, 24),
+        loadPBR("assets/pbr/textures/concrete_wall_008", 2, 4),
+      ]).then(([hdrTex, asphalt, sidewalk, wallConc]) => {
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        hdrTex.mapping = THREE.EquirectangularReflectionMapping;
+        scene.environment = pmrem.fromEquirectangular(hdrTex).texture;
+        scene.environmentIntensity = 0.78;
+        scene.background = hdrTex;
+        pmrem.dispose();
+
+        // 1. Wet/Worn PBR Asphalt Roadway (300m long canyon along -Z)
+        const roadMat = new THREE.MeshStandardMaterial({
+          map: asphalt[0],
+          normalMap: asphalt[1],
+          roughnessMap: asphalt[2],
+          aoMap: asphalt[3],
+          color: 0x6c727a,
+          roughness: 0.72,
+          metalness: 0.08,
+        });
+        const roadGeo = new THREE.PlaneGeometry(ROAD_HALF_W * 2, 280, 16, 4);
+        roadGeo.setAttribute("uv1", roadGeo.attributes.uv);
+        const road = new THREE.Mesh(roadGeo, roadMat);
+        road.rotation.x = -Math.PI / 2;
+        road.position.z = -110;
+        road.receiveShadow = true;
+        scene.add(road);
+
+        // Road markings overlay
+        const markMat = new THREE.MeshBasicMaterial({ map: makeRoadOverlay(), transparent: true, depthWrite: false });
+        const marks = new THREE.Mesh(new THREE.PlaneGeometry(ROAD_HALF_W * 2, 280), markMat);
+        marks.rotation.x = -Math.PI / 2;
+        marks.position.set(0, 0.02, -110);
+        scene.add(marks);
+
+        // Raised concrete sidewalks on both sides (Y = CURB_Y = 0.18 m)
+        const swMat = new THREE.MeshStandardMaterial({
+          map: sidewalk[0],
+          normalMap: sidewalk[1],
+          roughnessMap: sidewalk[2],
+          aoMap: sidewalk[3],
+          color: 0x9aa2ab,
+          roughness: 0.88,
+        });
+        for (const sx of [-1, 1]) {
+          const swGeo = new THREE.BoxGeometry(6.0, CURB_Y, 280);
+          swGeo.setAttribute("uv1", swGeo.attributes.uv);
+          const sw = new THREE.Mesh(swGeo, swMat);
+          sw.position.set(sx * (ROAD_HALF_W + 3.0), CURB_Y / 2, -110);
+          sw.receiveShadow = true;
+          scene.add(sw);
+        }
+
+        // 2. Multi-Story Concrete & Reflective Glass Skyscrapers (ZERO Kenney cubes!)
+        const concMat = new THREE.MeshStandardMaterial({
+          map: wallConc[0],
+          normalMap: wallConc[1],
+          roughnessMap: wallConc[2],
+          aoMap: wallConc[3],
+          color: 0x7b838e,
+          roughness: 0.86,
+        });
+        const winTexA = makeWindowTexture(101);
+        const winTexB = makeWindowTexture(202);
+        const glassMatA = new THREE.MeshPhysicalMaterial({
+          color: 0x162436,
+          map: winTexA,
+          emissiveMap: winTexA,
+          emissive: 0xffffff,
+          emissiveIntensity: 0.35,
+          metalness: 0.2,
+          roughness: 0.08,
+          envMapIntensity: 1.9,
+        });
+        const glassMatB = glassMatA.clone();
+        glassMatB.map = winTexB;
+        glassMatB.emissiveMap = winTexB;
+
+        const poles = [];
+        for (let z = 20; z >= -230; z -= 22) {
+          for (const side of [-1, 1]) {
+            const w = 15 + rand() * 5;
+            const d = 16 + rand() * 4;
+            const h = 24 + rand() * 46;
+            const bx = side * (ROAD_HALF_W + 5.8 + w / 2);
+
+            const bldg = new THREE.Group();
+            const coreGeo = new THREE.BoxGeometry(w, h, d);
+            coreGeo.setAttribute("uv1", coreGeo.attributes.uv);
+            const core = new THREE.Mesh(coreGeo, rand() > 0.45 ? glassMatA : glassMatB);
+            core.position.y = h / 2;
+            core.castShadow = true;
+            core.receiveShadow = true;
+            bldg.add(core);
+
+            // Concrete structural piers & cornice parapet for architectural realism
+            for (const fz of [-d / 2 + 0.4, 0, d / 2 - 0.4]) {
+              const pier = new THREE.Mesh(new THREE.BoxGeometry(0.95, h + 0.8, 1.05), concMat);
+              pier.position.set(-side * (w / 2 - 0.2), h / 2, fz);
+              bldg.add(pier);
+            }
+            const roofTrim = new THREE.Mesh(new THREE.BoxGeometry(w + 0.6, 1.1, d + 0.6), concMat);
+            roofTrim.position.y = h + 0.4;
+            bldg.add(roofTrim);
+
+            // Rooftop HVAC unit
+            const hvac = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.6, 2.8), concMat);
+            hvac.position.set((rand() - 0.5) * 4, h + 1.6, (rand() - 0.5) * 4);
+            bldg.add(hvac);
+
+            // Ground flush onto sidewalk (CURB_Y = 0.18)
+            bldg.position.set(bx, 0, z);
+            bldg.updateWorldMatrix(true, true);
+            const bb = new THREE.Box3().setFromObject(bldg);
+            bldg.position.y += CURB_Y - bb.min.y;
+            bldg.updateWorldMatrix(true, true);
+            if (z === 20 && side === -1) {
+              buildingMinY = new THREE.Box3().setFromObject(bldg).min.y;
+            }
+            scene.add(bldg);
+
+            // Streetlamp pole on sidewalk curb edge
+            poles.push({ x: side * (ROAD_HALF_W + 0.9), z, side });
+          }
+        }
+
+        const poleMat = new THREE.MeshStandardMaterial({ color: 0x2a313a, metalness: 0.85, roughness: 0.32 });
+        const lampHeadMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 2.0, 1.2) });
+        for (const p of poles) {
+          const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 7.2, 8), poleMat);
+          pole.position.set(p.x, CURB_Y + 3.6, p.z + 6);
+          const arm = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.14, 0.14), poleMat);
+          arm.position.set(p.x - p.side * 1.2, CURB_Y + 7.1, p.z + 6);
+          const bulb = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.12, 0.28), lampHeadMat);
+          bulb.position.set(p.x - p.side * 2.2, CURB_Y + 6.98, p.z + 6);
+          scene.add(pole, arm, bulb);
+        }
+
+        // 3. Curved Normal Mach-1 Pressure Shell (TRUE Prandtl-Glauert Fresnel GLSL Shader — NOT a flat ring!)
+        shockGroup = new THREE.Group();
+        const lathePts = [];
+        for (let i = 0; i <= 24; i++) {
+          const u = i / 24;
+          const r = 0.2 + u * 16.5;
+          const z = -u * u * 11.5; // Curved bowed normal shock shell sweeping slightly aft
+          lathePts.push(new THREE.Vector2(r, z));
+        }
+        const shellGeo = new THREE.LatheGeometry(lathePts, 64);
+        shellGeo.rotateX(Math.PI / 2); // Open aft along -Z, apex faces +Z toward camera
+
+        shockShaderMat = new THREE.ShaderMaterial({
+          transparent: true,
+          depthWrite: false,
+          side: THREE.DoubleSide,
+          blending: THREE.AdditiveBlending,
+          uniforms: {
+            uTime: { value: 0 },
+            uAmber: { value: new THREE.Color(1.8, 1.05, 0.45) },
+            uIce: { value: new THREE.Color(0.85, 1.55, 2.2) },
+          },
+          vertexShader: /* glsl */ `
+            uniform float uTime;
+            varying vec3 vNormalW;
+            varying vec3 vViewDir;
+            varying float vRad;
+            void main() {
+              vec3 pos = position;
+              float r = length(pos.xy);
+              vRad = r / 16.5;
+              float ripple = sin(r * 1.35 - uTime * 16.0) * 0.18 * vRad;
+              pos.z += ripple;
+              vec4 wp = modelMatrix * vec4(pos, 1.0);
+              vNormalW = normalize(mat3(modelMatrix) * normal);
+              vViewDir = normalize(cameraPosition - wp.xyz);
+              gl_Position = projectionMatrix * viewMatrix * wp;
+            }
+          `,
+          fragmentShader: /* glsl */ `
+            uniform float uTime;
+            uniform vec3 uAmber;
+            uniform vec3 uIce;
+            varying vec3 vNormalW;
+            varying vec3 vViewDir;
+            varying float vRad;
+            void main() {
+              float fres = pow(1.0 - abs(dot(normalize(vNormalW), normalize(vViewDir))), 2.6);
+              float edge = smoothstep(0.05, 0.35, vRad) * (1.0 - smoothstep(0.86, 1.0, vRad));
+              float bands = 0.72 + 0.28 * sin(vRad * 24.0 - uTime * 22.0);
+              vec3 col = mix(uIce, uAmber, smoothstep(0.25, 0.92, vRad));
+              float alpha = (fres * 0.75 + 0.16 * edge) * bands * (1.0 - vRad * 0.18);
+              gl_FragColor = vec4(col * (0.8 + fres * 1.6), clamp(alpha, 0.0, 0.85));
+            }
+          `,
+        });
+        const shockShell = new THREE.Mesh(shellGeo, shockShaderMat);
+        shockShell.position.y = 7.2;
+        shockGroup.add(shockShell);
+
+        // Supersonic delta-dart shock source at apex for clear scale & causality
+        missile = new THREE.Mesh(
+          new THREE.ConeGeometry(0.45, 5.2, 12),
+          new THREE.MeshPhysicalMaterial({ color: 0xc8d2de, metalness: 0.85, roughness: 0.22, clearcoat: 1.0 })
+        );
+        missile.rotation.x = Math.PI / 2;
+        missile.position.set(0, 7.2, 0.4);
+        shockGroup.add(missile);
+
+        // Annular Prandtl-Glauert condensation vapor skirt + low street dust trail
+        const smokeTex = makeSmokeTexture();
+        const vaporMat = new THREE.SpriteMaterial({ map: smokeTex, color: 0xe6f0fa, transparent: true, opacity: 0.36, depthWrite: false });
+        vaporSprites = [];
+        for (let i = 0; i < 64; i++) {
+          const ang = (i / 64) * Math.PI * 2;
+          const rad = 5.5 + rand() * 8.0;
+          const sp = new THREE.Sprite(vaporMat);
+          sp.position.set(Math.cos(ang) * rad, 7.2 + Math.sin(ang) * rad * 0.65, -2.5 - rand() * 6.5);
+          const scs = 5.5 + rand() * 5.0;
+          sp.scale.set(scs, scs, 1);
+          shockGroup.add(sp);
+          vaporSprites.push(sp);
+        }
+
+        const dustMat = new THREE.SpriteMaterial({ map: smokeTex, color: 0x9b8c7c, transparent: true, opacity: 0.38, depthWrite: false });
+        dustSprites = [];
+        for (let i = 0; i < 48; i++) {
+          const sp = new THREE.Sprite(dustMat);
+          const sx = (rand() - 0.5) * 26;
+          const sz = -1.5 - rand() * 14;
+          sp.position.set(sx, 1.3 + rand() * 2.2, sz);
+          const s = 4.2 + rand() * 5.5;
+          sp.scale.set(s, s * 0.7, 1);
+          shockGroup.add(sp);
+          dustSprites.push(sp);
+        }
+        scene.add(shockGroup);
+
+        // 4. Sequential Shattering Glass Shards (640 InstancedMesh shards along both lower facades)
+        const shardCount = 640;
+        const shardGeo = new THREE.BoxGeometry(0.42, 0.55, 0.04);
+        const shardMat = new THREE.MeshPhysicalMaterial({
+          color: 0xd0eaff,
+          metalness: 0.3,
+          roughness: 0.05,
+          transparent: true,
+          opacity: 0.82,
+          envMapIntensity: 2.2,
+        });
+        glassInst = new THREE.InstancedMesh(shardGeo, shardMat, shardCount);
+        glassData = [];
+        for (let i = 0; i < shardCount; i++) {
+          const side = i % 2 === 0 ? -1 : 1;
+          const z0 = -170 + rand() * 190;
+          const y0 = 1.4 + rand() * 12.0;
+          const x0 = side * (ROAD_HALF_W + 5.75);
+          glassData.push({
+            x0, y0, z0,
+            vx: -side * (4.0 + rand() * 12.0),
+            vy: 1.5 + rand() * 7.5,
+            vz: 14.0 + rand() * 18.0,
+            rx: rand() * 6, ry: rand() * 6, rz: rand() * 6,
+            wx: (rand() - 0.5) * 14, wy: (rand() - 0.5) * 14, wz: (rand() - 0.5) * 14,
+          });
+        }
+        scene.add(glassInst);
+
+        renderAt(0);
+      });
+
+      const dummy = new THREE.Object3D();
+      const IMPACT_T = 6.2;
+
+      function renderAt(t) {
+        if (!shockGroup) return;
+        const p = Math.max(0, Math.min(1, t / DURATION));
+        const shockZ = -175 + p * 235; // Sweeps from deep canyon (-175) past camera (+22)
+        shockGroup.position.z = shockZ;
+        shockShaderMat.uniforms.uTime.value = t;
+
+        // Dynamic amber pressure flash peaking near street corridor pass
+        const distToCam = Math.abs(shockZ - 14);
+        const flashPeak = Math.exp(-Math.pow(distToCam / 26, 2));
+        flashLight.position.set(0, 7.5, shockZ + 2.5);
+        flashLight.intensity = 180 + flashPeak * 1800;
+
+        // Analytical seek-safe ballistic glass shard shattering triggered as shockZ crosses z0
+        let shattered = 0;
+        for (let i = 0; i < glassData.length; i++) {
+          const g = glassData[i];
+          const dt = (shockZ - g.z0) / 23.5; // approximate elapsed seconds after hit
+          if (dt <= 0) {
+            dummy.position.set(g.x0, g.y0, g.z0);
+            dummy.rotation.set(0, Math.PI / 2, 0);
+          } else {
+            shattered++;
+            const y = Math.max(0.04, g.y0 + g.vy * dt - 4.9 * dt * dt);
+            dummy.position.set(g.x0 + g.vx * dt, y, g.z0 + g.vz * dt);
+            dummy.rotation.set(g.rx + g.wx * dt, g.ry + g.wy * dt, g.rz + g.wz * dt);
+          }
+          dummy.updateMatrix();
+          glassInst.setMatrixAt(i, dummy.matrix);
+        }
+        glassInst.instanceMatrix.needsUpdate = true;
+        if (p > 0.95) glassShatteredEnd = shattered;
+
+        // Low hero street camera looking up the canyon + damped spring shake on pass
+        let camX = -4.2;
+        let camY = 2.6;
+        let camZ = 19.5 - p * 4.0;
+        let fov = 40;
+        if (shockZ > -18) {
+          const sDt = Math.max(0, t - IMPACT_T);
+          const env = Math.exp(-2.8 * Math.abs(shockZ - camZ) * 0.08);
+          camX += Math.sin(t * 48) * 0.28 * env;
+          camY += Math.cos(t * 42) * 0.22 * env;
+          fov = 40 + 6.5 * env;
+        }
+        camera.fov = fov;
+        camera.updateProjectionMatrix();
+        camera.position.set(camX, camY, camZ);
+        camera.lookAt(0.5, 7.2, Math.min(-4, shockZ + 20));
+
+        composer.render();
+      }
+
+      window.__hf = window.__hf || {};
+      window.__hf.buildReady = window.__hf.buildReady || {};
+      window.__hf.buildReady["city3d"] = buildReady;
+
+      window.__hfQA = () => {
+        if (!shockGroup) return { ok: false, error: "not ready" };
+        renderAt(DURATION - 0.05);
+        const nanFound = [];
+        scene.traverse((o) => {
+          if (o.matrixWorld && o.matrixWorld.elements.some((v) => !Number.isFinite(v))) nanFound.push(o.name || o.type);
+        });
+        const checks = {
+          buildingMinY: Number(buildingMinY.toFixed(4)),
+          expectedCurbY: CURB_Y,
+          glassShatteredEnd,
+          totalGlass: glassData.length,
+          nanMatrices: nanFound.length,
+          triangles: renderer.info.render.triangles,
+        };
+        const ok = Math.abs(buildingMinY - CURB_Y) < 0.03 && glassShatteredEnd > 320 && nanFound.length === 0;
+        return { ok, checks };
+      };
+
+      window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
+      const tl = gsap.timeline({ paused: true });
+      tl.to({}, { duration: DURATION });
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
