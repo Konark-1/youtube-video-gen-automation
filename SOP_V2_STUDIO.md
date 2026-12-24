@@ -38,10 +38,10 @@
 - **Gate:** Hook payoff `<12s` · zero banned AI-slop words · `1,400–1,700 words` · visual reset every `20–35s`.
 
 ### PHASE 3 — Single Audio Spine Lock (Day 3 — Lock BEFORE Rendering!)
-- **Lane:** `0-token CLI` (`kokoro` / `edge-tts` / `faster-whisper` / `librosa`) + `Kaggle T4` (`ACE-Step 1.5`, `ACESTEP_DTYPE=float32` if NaN)
-- **Action:** Synthesize VO stems (`48 kHz` WAV), generate 3–4 BPM-matched score stems, layer SFX cues, sidechain-duck music `-14 dB` under VO → run `faster-whisper` (`words.json` / `kinetic.ass`) + `librosa` beat grid.
-- **Output:** `epXX/03_audio/master_audio_spine.wav` + `timeline_audio.json`.
-- **Gate:** Zero pronunciation errors · VO peak `≤-1.0 dBTP` · `48 kHz` stereo PCM · word end matches audio within `±0.1s` · runtime `9:30–10:30`.
+- **Lane:** `0-token CLI` (`kokoro` / `edge-tts` / `faster-whisper` / `librosa` / **`workflows/sfx_engine.py`**) + `Kaggle T4` (`ACE-Step 1.5`, `ACESTEP_DTYPE=float32` if NaN)
+- **Action:** Synthesize VO stems (`48 kHz` WAV), generate 3–4 BPM-matched score stems, build **`sfx_cues.json` binding EVERY visible action** (gunshot, explosion, katana slash, sonic boom, glass shatter, footstep, UI tick, cut whoosh) via `workflows/sfx_engine.py` (`audio-sfx-foley` skill) → mix **3 separate stems** (`vo_stem` EQ+4:1 compress, **unburied** `sfx_stem` peak-aligned via `sync_ms`, sidechain-ducked `bgm_stem` `-14 dB`) → run `faster-whisper` (`words.json` / `kinetic.ass`) + `librosa` beat grid.
+- **Output:** `epXX/03_audio/master_audio_spine.wav` + `sfx_cues.json` + `timeline_audio.json`.
+- **Gate:** Zero silent action shots · Zero pronunciation errors · VO peak `≤-1.0 dBTP` · `48 kHz` stereo PCM · `-14.0 ± 0.5 LUFS` · word end matches audio within `±0.1s` · runtime `9:30–10:30`.
 
 ### PHASE 4 — Visual Bible, 5-Tier Allocation & `shot_manifest.json` (Day 4)
 - **Lane:** `Helium High` surgical + `Kaggle 2×T4` (`gemma-4-26B-A4B-it` strict JSON) + `AI Studio Web $0` (`nano-banana-3` start keyframes)
