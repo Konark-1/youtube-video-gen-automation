@@ -56,8 +56,8 @@ Every preference below came directly from creator review and Ep-01 fixes — **n
 
 | Need (`Y`) | Primary Tool / Path (`X`) | Notes / Key Rules |
 | :--- | :--- | :--- |
-| **Competitor X-Ray / Pacing Blueprint** | `E:\BlenderStudio\tools\rea-video\` + skill `rea-video` | Extract BPM, cut lengths, shot ratios → `pacing_blueprint.json`. **Delete competitor MP4s immediately!** |
-| **Packaging, Hook & Script Thesis** | AI Studio Web (`BrowserOS Neo`, `gemini-helium` Extra High) + Kaggle `Qwen3.8-27B` / `gemma-4-31B` | Free `$0` token multiplier! Lock title/thumbnail BEFORE scripting. |
+| **Competitor X-Ray / Outlier Research** | `E:\BlenderStudio\tools\rea-video\` + **`yt-viral/swipe.py`** | Ranks niche outliers by *multiple over own-channel median* (`swipe.py`) + BPM/cut pacing (`rea-video`). **Delete competitor MP4s immediately!** |
+| **Packaging, Hook, Script & Retention QA** | **`youtube-agent-skill` (`yt-*`, MIT, 11 skills + 6 Python tools)** + AI Studio Web (`gemini-helium` Extra High) | **`hookscore.py`** (21 hook formulas), **`title.py`** (title+thumb linter), **`chapters.py`**, **`deadair.py`**, **`retention.py`** (`E:\BlenderStudio\tools\youtube-agent-skill\`). |
 | **TTS Narration (AI Voiceover)** | `gemini-3.1-flash-tts-preview` / `Kokoro-82M` / `edge-tts` | `48 kHz` stereo WAV. Zero pronunciation errors. |
 | **Word-Level Kinetic Captions** | `workflows/captions_kinetic.py` (`faster-whisper` `large-v3-turbo`, CUDA `int8`) | Outputs `words.json` + word-highlighted `kinetic.ass`. |
 | **Diegetic SFX & Foley (7,863 CC0 Files)** | `workflows/sfx_engine.py` + `E:\BlenderStudio\sfx\free-sfx-library\` + `core_kit\manifest.json` + skill **`audio-sfx-foley`** | `pedalboard 0.9.26` + `pyloudnorm` 3-stem mixer (`-14.0 LUFS / ≤-1.0 dBTP`). Drop extra packs (e.g., Sonniss GDC) in `E:\BlenderStudio\sfx\custom\`. |
@@ -91,10 +91,11 @@ Every preference below came directly from creator review and Ep-01 fixes — **n
 
 **Read ONLY what your current task needs:**
 1. **Master Briefing (Always):** `00_START_HERE.md` (this file) + `GEMINI.md` (auto-loaded)
-2. **Production Execution:** [`SOP_V2_STUDIO.md`](SOP_V2_STUDIO.md) (10-phase checklist + Red-Team mitigations)
-3. **Writing Visual / 3D / Flow Prompts:** [`TRASH_TO_GOLD_WORKFLOW.md`](TRASH_TO_GOLD_WORKFLOW.md) (`[GOLD-PASS RENDER CONTRACT]`)
-4. **Blender Modeling / Lighting:** [`BLENDER_REALISM_WORDLIST.md`](BLENDER_REALISM_WORDLIST.md)
-5. **Episode Progress:** [`01-flagship-ip-channel/EPISODE_TRACKER.md`](01-flagship-ip-channel/EPISODE_TRACKER.md)
+2. **Multi-Agent Orchestration & Vault:** [`MULTI_AGENT_ARCHITECTURE.md`](MULTI_AGENT_ARCHITECTURE.md) (`W0→W5` DAG, **`>= 8.2 min / 492s` floor**, `E:\BlenderStudio\asset_library\asset_index.json`, `validate_blueprint.py`)
+3. **Production Execution:** [`SOP_V2_STUDIO.md`](SOP_V2_STUDIO.md) (10-phase checklist + Red-Team mitigations)
+4. **Writing Visual / 3D / Flow Prompts:** [`TRASH_TO_GOLD_WORKFLOW.md`](TRASH_TO_GOLD_WORKFLOW.md) (`[GOLD-PASS RENDER CONTRACT]`)
+5. **Blender Modeling / Lighting:** [`BLENDER_REALISM_WORDLIST.md`](BLENDER_REALISM_WORDLIST.md)
+6. **Episode Progress:** [`01-flagship-ip-channel/EPISODE_TRACKER.md`](01-flagship-ip-channel/EPISODE_TRACKER.md)
 
 **DO NOT READ (pollutes context with outdated or huge data):**
 - `_archive_docs/` — superseded v1 docs (`24 fps`, `LTX-Video`, `2× L4`, `F5-TTS`, `zero-render`) kept strictly for history.
