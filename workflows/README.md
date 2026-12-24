@@ -1,50 +1,26 @@
-# Automated YouTube Content Pipeline (`workflows/`)
+# Studio Scripts & Pipelines (`workflows/`)
 
-End-to-end automation for **Planning → Scripting → Prompting → Gemini Web Video Generation → FFmpeg Stitching → YouTube Studio Private Draft Upload** using **BrowserOS Neo** (no paid Gemini API key required).
+> **Canonical Briefing:** [`../00_START_HERE.md`](../00_START_HERE.md) · **Master SOP:** [`../SOP_V2_STUDIO.md`](../SOP_V2_STUDIO.md)  
+> *Ignore `workflows/_legacy/` — deprecated v1 scripts kept only for history.*
 
----
+## Active v2 Scripts
 
-## Files in This Folder
-* **[`workflow.json`](file:///c:/Users/Konark%20Parihar/Desktop/YT/workflows/workflow.json):** Input argument schema (`project`, `episode_slug`, `topic`, `aspect_ratio`, `shots_count`, `account_email`, `paid_promotion`, `execute_browser`).
-* **[`run_yt_pipeline.py`](file:///c:/Users/Konark%20Parihar/Desktop/YT/workflows/run_yt_pipeline.py):** Master Antigravity `run_workflow` script orchestrating all 5 phases.
-* **[`neo_gemini_video.js`](file:///c:/Users/Konark%20Parihar/Desktop/YT/workflows/neo_gemini_video.js):** Verified BrowserOS Neo script for `gemini.google.com/app` (`Upload & tools` → `Create video` → `Landscape (16:9)` / `Portrait (9:16)` → `Video`).
-* **[`stitch_video.py`](file:///c:/Users/Konark%20Parihar/Desktop/YT/workflows/stitch_video.py):** Local Python + FFmpeg (`8.0.1`) assembler that normalizes resolution/FPS (`24 fps`), mixes optional voiceover (`-14 LUFS`), and exports `final_upload.mp4`.
-* **[`neo_yt_studio_upload.js`](file:///c:/Users/Konark%20Parihar/Desktop/YT/workflows/neo_yt_studio_upload.js):** Verified BrowserOS Neo script for `studio.youtube.com` that enforces account isolation, fills metadata + AI disclosure + Paid promotion, and saves as **Private** for your 60-second review.
+| Script | Purpose |
+| :--- | :--- |
+| **`sfx_engine.py`** | **Diegetic SFX & 3-Stem Audio Engine:** Searches `7,863` CC0 files (`E:\BlenderStudio\sfx\free-sfx-library\`) + `custom/`, detects transient `sync_ms`, synthesizes layered `pedalboard` fallback SFX, mixes `VO` + **unburied** `SFX` + ducked `BGM` to **`-14.0 LUFS / ≤-1.0 dBTP`** (`48 kHz`). |
+| **`captions_kinetic.py`** | `faster-whisper` (`large-v3-turbo`, CUDA `int8`) word-level `words.json` + word-highlighted `kinetic.ass`. |
+| **`qa_3d_probe.py`** | **Mandatory pre-render gate** for Three.js `r188` scenes (errors, NaN matrices, `Box3` grounding, motion, determinism + `2×2` contact sheet PNG). |
+| **`sync_3d_runtime.py`** | Copies pinned offline `three@0.188.0`, `gsap`, `simplex-noise` (`_libs_3d/`) and PBR/HDRIs (`_assets_pbr/`) into HyperFrames scenes (zero CDN calls). |
+| **`fetch_pbr_assets.py`** | Downloads CC0 Poly Haven HDRIs & PBR texture sets. |
+| **`colab_t4_free_video_gen.py`** | Turing T4 (`SM75`) safe quantized video gen (`LTX-2.5-GGUF` Q3_K_M / `Wan2.2-TI2V-5B-Turbo-GGUF` Q8_0, `FP16`, SDPA, 3-stage split). |
+| **`compositor.py`** | Non-Veo MP4 + HUD A/V duration alignment (`setpts` / `tpad`). |
+| **`pre_flight_qa.py` / `quality_check.py`** | Anti-PPT, still-hold, duplicate, hook, and codec checks. |
+| **`neo_yt_studio_upload.js`** | BrowserOS Neo YouTube Studio draft uploader (enforces account isolation & Unlisted/Private gate). |
+| **`brand_tokens.py` / `pip_annotator.py` / `shard_and_merge.py` / `stitch_video.py`** | Shared brand tokens, overlays, sharding, and FFmpeg assembly utilities. |
 
----
-
-## Account Isolation Setup (Your 2 IDs)
-
-| Project | Google ID | YouTube Role | Gemini Pro Omni Access |
-| :--- | :--- | :--- | :--- |
-| **`01-flagship-ip-channel`** | `konarkofficial@gmail.com` | Flagship Brand Account (`16:9` + `9:16` funnel, AdSense/YPP) | Active in default BrowserOS Neo profile |
-| **`02-bounty-promo-channel`** | `konarksesto@gmail.com` | Promo / Clipping Cashflow Channel (`9:16`, zero AdSense) | **Important:** Sign `konarksesto@gmail.com` into a dedicated Chrome/BrowserOS profile (or `/u/1` session) before running Project 02! Both `neo_gemini_video.js` and `neo_yt_studio_upload.js` verify `expectedEmail` and halt on mismatch so accounts never cross-contaminate. |
-
----
-
-## How to Run
-
-### 1. Dry-Run (Planning + Scripting + Prompting Only)
-Tell Antigravity:
-> *"Run `workflows/run_yt_pipeline.py` with `project="01-flagship-ip-channel"`, `episode_slug="ep-01"`, `topic="The 3mm Titanium Mistake That Almost Sunk a $2B Submarine"`, `shots_count=4`, `execute_browser=false`."*
-
-Outputs saved under `01-flagship-ip-channel/episodes/ep-01/`:
-- `episode_plan.json`
-- `script.md`
-- `prompts.json`
-
-### 2. Full Automated Run (Includes Gemini Web Video Gen + Stitch + YouTube Private Draft)
-Tell Antigravity:
-> *"Run `workflows/run_yt_pipeline.py` with `project="01-flagship-ip-channel"`, `episode_slug="ep-01"`, `topic="..."`, `shots_count=4`, `execute_browser=true`."*
-
-For **Project 02 (`konarksesto@gmail.com`)**:
-> *"Run `workflows/run_yt_pipeline.py` with `project="02-bounty-promo-channel"`, `episode_slug="bounty-01"`, `topic="..."`, `aspect_ratio="9:16"`, `shots_count=2`, `account_email="konarksesto@gmail.com"`, `paid_promotion=true`, `execute_browser=true`."*
-
-### 3. Standalone FFmpeg Stitch Command (Manual/Local Use)
+## Quick SFX Commands
 ```powershell
-python workflows\stitch_video.py `
-  --clips-dir "01-flagship-ip-channel\episodes\ep-01\clips" `
-  --output "01-flagship-ip-channel\episodes\ep-01\final_upload.mp4" `
-  --aspect-ratio 16:9
+python workflows/sfx_engine.py search "gunshot" --max-dur 3.0 -n 10
+python workflows/sfx_engine.py build-core-kit
+python workflows/sfx_engine.py mix --cues sfx_cues.json --duration 60 --vo vo.wav --bgm bgm.wav --out master_audio_spine.wav
 ```
-*(Add `--voiceover path\to\vo.mp3` to automatically duck Gemini ambient audio under your narration and normalize to `-14 LUFS`.)*

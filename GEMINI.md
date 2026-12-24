@@ -1,43 +1,23 @@
-# YouTube Workspace Rules & Instant Context (`Desktop\YT`)
+# YouTube Workspace Rules (`Desktop\YT`) — Instant Zero-Pollution Context
 
-> **Always read [`SOP_V2_STUDIO.md`](SOP_V2_STUDIO.md), [`TRASH_TO_GOLD_WORKFLOW.md`](TRASH_TO_GOLD_WORKFLOW.md), and [`PRODUCTION_STANDARDS_BIBLE.md`](PRODUCTION_STANDARDS_BIBLE.md) before modifying workflows or generating episode assets.**
+> **On any new chat, read [`00_START_HERE.md`](00_START_HERE.md) first (complete Objective, Goal, Niche, Style, Artillery Matrix & Context Firewall).**  
+> **Active Canonical Docs (ONLY read what your step needs):**
+> - [`00_START_HERE.md`](00_START_HERE.md) — Goal, strategy, preferences, "Use X for Y" matrix, anti-pollution rules
+> - [`SOP_V2_STUDIO.md`](SOP_V2_STUDIO.md) — 10-phase production SOP (`30 fps CFR`, `48 kHz`, Red-Team audit)
+> - [`TRASH_TO_GOLD_WORKFLOW.md`](TRASH_TO_GOLD_WORKFLOW.md) — `[GOLD-PASS RENDER CONTRACT]`, 5-Slot Flow prompt, free-GPU LLM/VLM table
+> - [`BLENDER_REALISM_WORDLIST.md`](BLENDER_REALISM_WORDLIST.md) — Blender 5.3.1 realism lighting/modeling/camera rules
+> - [`01-flagship-ip-channel/EPISODE_TRACKER.md`](01-flagship-ip-channel/EPISODE_TRACKER.md) — Episode status (`ep-01` **Published**: `https://youtu.be/r_KafdZuk3A`)
 
-## Hard Project Invariants (Zero Assumptions / Zero Wasted Compute)
-
-1. **Concept & Channel Identity:**
-   - **Flagship (`01-flagship-ip-channel`):** **Forensic Anime Science & Systems** (`9:45–10:30` `16:9` + `2–3×` `9:16` Shorts/week). Country = `India`, Language = `English (United States)`.
-   - **Cashflow (`02-bounty-promo-channel`):** Clipping/bounty channel on Account 2.
-2. **Accounts & Compute Budget ($0 Paid Video API — 3 Flagship 10-Min Videos / Month):**
-   - **Kaggle `2× T4` (Primary Free Cloud Multiplier):** `30 hrs/wk` (`~125 hrs/mo`), `2×15 GB` VRAM, `30–32 GB` system RAM, headless Save & Run All. GPU 0: `MiniMax-H3` (`sfumato-ai/MiniMax-H3-INT4` / `unsloth/MiniMax-H3-GGUF` + `wawo-123/tela-rtx20xx-sm75`, India OK) · GPU 1: `QuantStack/Wan2.2-I2V-A14B-GGUF` (`Q4_K_M` + LightX2V) + `IndexTeam/Index-anisora` V3.2 (Apache 2.0 2D anime!).
-   - `colabA` (`konarkofficial@gmail.com`) & `colabB` (`konarksesto@gmail.com`): **Free-Tier T4 (~14.9 GB VRAM / ~12.7 GB RAM)** — strictly for `Wan 2.2 TI2V-5B-GGUF`, Whisper, TTS, Real-ESRGAN upscaling (never hot-swap after cooldowns!).
-   - **2× Google Flow Free Accounts:** `100 cr/day` (`50×2`, non-rolling = `3,000 cr/mo`) → `Veo 3.1 Lite` (`10 cr / 8s`) & `Omni Flash 1.2` (`3 cr/s` 720p) daily ritual.
-   - **Local Windows 11 RTX 4050 (`6 GB VRAM`) + `E:\BlenderStudio\` (`994.10 MB` studio vault on `E:`):**
-     - **Blender 5.3.1** (`C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`) + `mcp-for-blender` + `camera_shakify` + **14 official extensions** + **28 `EL4CTEO/blender-skills`** + `E:\BlenderStudio\templates\anime_science_studio.blend` + `E:\BlenderStudio\asset_library\core_materials_and_kitbash.blend` + `BLENDER_REALISM_WORDLIST.md` (**always read before modeling/lighting!**).
-     - **Color, Type & AI Fix Packs (`E:\BlenderStudio\`):** `luts/slaycamera-luts/` (unified `.cube` LUT), `fonts/` (5 OFL fonts: `BebasNeue-Regular.ttf`, `Syne.ttf`, `Inter.ttf`, `JetBrainsMono.ttf`, `SpaceGrotesk.ttf`), `tools/fixslop/` (tail-frame AI patcher).
-     - **Pre-Downloaded `E:\BlenderStudio\tools\` + Global Skills:** `autoclip` (10-min → `9:16` Shorts), `rea-video` (competitor shot-by-shot telemetry → `VIDEO.md`), `ffmpeg-skill`, `lemo-opuscar` (~100 film styles), `video-shotcraft` (120+ Remotion shot recipes).
-     - **Pre-Installed Local CLI/Python Toolkit:** `hyperframes@0.10.63`, `@gltf-transform/cli@4.5.1`, `three@0.188.0`, `edge-tts`, `librosa`, `scenedetect`, `opencv-python-headless` (ONLY — never duplicate `opencv-python`!), `faster-whisper`, `kokoro`, `yt-dlp`, `pedalboard`, `pyloudnorm`, `soundfile`, `scipy`.
-     - **Diegetic SFX & 3-Stem Audio Vault (`E:\BlenderStudio\sfx\` + `workflows/sfx_engine.py` + `audio-sfx-foley` skill):** **7,863 audited CC0/PD audio files** (`free-sfx-library/` + `CATALOG.csv`), **28-cue `core_kit/manifest.json`** w/ measured `sync_ms` transient alignment, Spotify `pedalboard` layered synth fallback (gunshot, explosion, katana slash, sonic boom, glass shatter, railgun, etc.), and **3-stem broadcast mixing** (action SFX NEVER buried inside the `-14 dB` ducked BGM bus!). Global skills: `audio-sfx-foley`, `free-sfx`, `soundza-remotion`, `plinkfx`.
-     - **Free-GPU LLM/VLM Token Multiplier (`TRASH_TO_GOLD_WORKFLOW.md` §4 — Drop-Box Batch, ZERO Colab tunnels!):** Kaggle `2×T4` (`Qwen3.8-27B`, `gemma-4-26B-A4B`, `Qwen3-Coder-30B-A3B`, `gemma-4-31B-it-qat`) + Colab `1×T4` (`gemma-4-12B-it-qat` audio+vision+text critic, `Qwen3.5-9B`).
-     - **Three.js `r188` + HyperFrames `0.10.63`** (`_libs_3d/`, `_assets_pbr/`, `workflows/qa_3d_probe.py`).
-     - **Model Routing (Save Antigravity Quota ~83%):** Default inside Antigravity = **`Hydrogen Medium`** (fresh chat/scene) · `Helium High` = surgical single-shot shader/geometry bugs only · `Helium Extra High` = **free Google AI Studio Web (`BrowserOS Neo`)** · Repetitive render/QA/align/mux = **0-token Python/CLI**.
-3. **Locked 2026 Studio Stack (Upgraded — Zero Cheap/PPT/Potato Components):**
-   - **Hero Video (`2×` Google Flow Free Credits):** `100 cr/day` total — `Omni Flash 1.2` (`24 cr / 8s`) & `Veo 3.1 Lite` (`10 cr / 8s`). *(Veo 3.1 Preview, Veo 3.1 Fast/Quality, and Sora are retired/banned.)*
-   - **Colab T4 Quantized Hero I2V (`workflows/colab_t4_free_video_gen.py`):** **#1** `unsloth/LTX-2.5-GGUF` (`distilled/ltx-2.5-22b-distilled-Q3_K_M.gguf` or `UD-Q2_K_XL` w/ 48 kHz audio, 3-stage subprocess split, `FP16`/`SDPA`/`cudnn.benchmark=False`); **#2** `hum-ma/Wan2.2-TI2V-5B-Turbo-GGUF` (`Q8_0`, Apache 2.0).
-   - **Motion Graphics & HUDs (Primary):** **HyperFrames `0.10.63` (HTML/CSS/GSAP/SVG/Canvas)** + **Remotion** (`@remotion/captions`, `@remotion/maps`, `spring()`) + **Motion Canvas** (`yield*` procedural math/physics explainers).
-   - **3D Scenes (Zero Potato Graphics):** **Three.js r188 (`_libs_3d/`) + CC0 Poly Haven HDRIs & PBR textures (`_assets_pbr/`) + custom GLSL + `AgXToneMapping` + `EffectComposer`/`UnrealBloomPass`/`SMAAPass`/`OutputPass`** synced via `workflows/sync_3d_runtime.py`. **Mandatory pre-render gate:** `workflows/qa_3d_probe.py`. **BANNED for hero shots:** boxy low-poly Kenney `.glb` models & flat primitive rings!
-   - **Narration & Audio (Commercial-Safe):** **`gemini-3.1-flash-tts-preview` / `gemini-3.8-flash-tts`** (primary) + `Kokoro-82M` (draft/fallback) + `stabilityai/stable-audio-3-small-sfx` + `ACE-Step 1.5`.
-   - **Word-Level Kinetic Captions:** **`faster-whisper` (`large-v3-turbo`, CUDA `int8`, `word_timestamps=True`)** → `workflows/captions_kinetic.py` (`words.json` + word-highlighted `kinetic.ass`).
-   - **BANNED Models (NC / Retired / Low Quality):** `MMAudio V2`, `TangoFlux`, `ControlFoley`, `SonyResearch/Woosh`, `HunyuanVideo-1.5`, `XTTS-v2`, `F5-TTS`, `Fish Audio S2 Pro`, `640×360` SD 1.5 `AnimateDiff`, `Veo 3.1 Preview`, `Chatterbox`, low-poly Kenney `.glb` hero renders, raw copyrighted anime clips/manga scans (DMCA risk).
-4. **Strict Audio-First Execution Order:**
-   1. Script + Human VO (`audio/`) → 2. `local_rtx4050_audio.py trim` → `align` → 3. `shard_and_merge.py shard` → 4. T4 Flux stills (`stills/`) + `zero-render/` → 5. Dual L4 `colab_l4_hero_gen.py` (`out_A/`, `out_B/`) → 6. `shard_and_merge.py merge` → `stitch_video.py` (`-14 LUFS`).
-5. **Locked Cinema, Anti-PPT & Zero-Regression Rules (`PRODUCTION_STANDARDS_BIBLE.md` §8 + `pre_flight_qa.py`):**
-   - **Zero freezes / zero looped AI clips:** `shot_dur <= clip_dur * 1.15`, no `tpad` on live video, no `tblend` ghosting.
-   - **Strict `L -> R` motion** + **Veo watermark removal** (`delogo` before any `hflip`).
-   - **100% Full-Bleed `1920x1080` Cinema Stage:** Borderless transparent Manim spatial callouts + `176x176` circular techwear avatar at `(72, 792)` + `1:1` phrase-matched captions (`MarginV=95`).
-   - **Anti-PPT `<= 6.2s`, Still-Hold `<= 16s` & Zero-Duplicate Cap:** Never hold a plain Manim/slide screen (`viewport=None`, non-chapter) longer than `6.2s`, never hold a single still image longer than `16.0s`, and **never reuse the same `viewport` file or repeat a line twice in one episode**.
-   - **TTS & Hook:** Spell out spoken units (`"miles per hour"`, never `"mph"`), and open hooks with an unnamed human (`"Imagine someone..."`) before revealing the anime character.
-   - **Content-ID & YPP:** `<= 3.5s` per anime sub-cut, `<= 35%` total anime motion, `100%` muted anime audio (`-an`), zero gore `<30s`.
-6. **Trash-to-Gold & 3D Studio Pipeline (Replaces Banned Kenney `_assets_3d/`):**
-   - **Prepend `[GOLD-PASS RENDER CONTRACT]`** from [`TRASH_TO_GOLD_WORKFLOW.md`](TRASH_TO_GOLD_WORKFLOW.md) to every Three.js, Blender `bpy`, HyperFrames, Remotion, or AI-video prompt.
-   - **BANNED:** Boxy low-poly Kenney `.glb` models (`_assets_3d/` deleted & gitignored), flat primitive rings, legacy Three.js `r188` APIs (`RGBELoader`, `Clock`, `PCFSoftShadowMap`, `SSAOPass`, `GTAOPass`, `SSRPass`), and `zscale=t=bt709` on sRGB/Blender PNGs (use `zscale=min=gbr:rin=full:m=bt709:r=limited,format=yuv420p,setparams=...`).
-   - **Master Assets:** Load Poly Haven CC0 props, 2K HDRIs, 2K PBR packs (`SurfaceImperfections001/003`), and NASA GLBs from `E:\BlenderStudio\assets\`, export clean `.glb` to `_blender_exports/`, verify Three.js scenes with `workflows/qa_3d_probe.py`, and follow the 10-phase execution clock (`30 fps CFR`, `48 kHz` audio-first) in [`SOP_V2_STUDIO.md`](SOP_V2_STUDIO.md).
+## Hard Non-Negotiable Invariants
+1. **Identity & Goal:** Flagship `01-flagship-ip-channel` (`konarkofficial@gmail.com`) = **Forensic Anime Science & Systems** (`9:30–10:30` `16:9` + `24–36` Shorts/mo, India / English-US, `$5–$10+` RPM, `$0` paid API). Cashflow `02-bounty-promo-channel` (`konarksesto@gmail.com`) = isolated bounties/clipping (NEVER link AdSense/YPP!).
+2. **Delivery Lock:** `1920×1080` (`Shorts: 1080×1920`) · **`30 fps CFR`** · `yuv420p` · `tv` · `bt709/bt709/bt709` · `48 kHz` stereo AAC `320k` · **`-14.0 ± 0.5 LUFS` / `≤ -1.0 dBTP`**.
+3. **Color-Space Trap:** NEVER use `zscale=t=bt709` on sRGB/Blender PNGs — use `zscale=min=gbr:rin=full:m=bt709:r=limited,format=yuv420p,setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=limited` + **one `.cube` LUT** (`E:\BlenderStudio\luts\`).
+4. **Audio-First & Zero Silent Actions:** Lock `master_audio_spine.wav` before rendering. Every visible action (gunshot, explosion, slash, shatter, boom, click, cut) **MUST** have a frame-locked `48 kHz` cue via **`workflows/sfx_engine.py`** (`audio-sfx-foley` skill) on its **own unburied SFX stem** (NEVER inside the `-14 dB` ducked BGM bus!). Library: **`E:\BlenderStudio\sfx\free-sfx-library\`** (`7,863` CC0 files) + `core_kit\manifest.json`.
+5. **Cinema & Creator Preferences:** Full-bleed `1920×1080` · anti-PPT `<=6.2s` · still-hold `<=16s` · zero duplicate visuals/lines · zero AI-clip loops/freezes/`tpad` · strict `L→R` motion · `delogo` Veo watermark before `hflip` · unnamed mystery hook first · spell out `"miles per hour"` (not `"mph"`) · circular anime avatar `(72, 792)` · deadpan meme AV pairs (`1.0–2.0s`) · human-style titles `<=55 chars` · **Unlisted upload gate (`0` claims)** before Public!
+6. **Live Tools & Vault (`E:\BlenderStudio\` — `2,991.95 MB`, `168.76 GB` free):**
+   - **Blender 5.3.1** live via **`blender` MCP (`localhost:9876`, Add-on `v2.11`)** + `camera_shakify` + 14 extensions + 28 `EL4CTEO/blender-skills` + HDRIs/PBR/NASA GLBs + 5 OFL fonts + `slaycamera-luts` + `fixslop` + `rea-video` + `autoclip` + `ffmpeg-skill` + `lemo-opuscar` + `video-shotcraft`.
+   - **Three.js `r188`** (`_libs_3d/`, `_assets_pbr/`, `workflows/qa_3d_probe.py`) — use `HDRLoader`/`Timer`/`PCFShadowMap`; NO `SSAOPass`/`GTAOPass`/`SSRPass`.
+   - **Python:** `opencv-python-headless` ONLY (never duplicate `opencv-python`!), `pedalboard`, `pyloudnorm`, `soundfile`, `scipy`, `librosa`, `faster-whisper`, `kokoro`, `edge-tts`, `scenedetect`, `yt-dlp`.
+   - **Local RTX 4050 (`6 GB`):** GPU Mutex — ONE heavy local GPU job at a time.
+7. **Anti-Pollution & Token Routing:** Default inside Antigravity = **`Hydrogen Medium`** (fresh chat/scene); `Helium High` only for surgical bugs; `Helium Extra High` on free AI Studio Web (`BrowserOS Neo`); bulk JSON/code/critique on Kaggle `2×T4` Drop-Box batch (NO Colab tunnels!). **DO NOT read `_archive_docs/`, `workflows/_legacy/`, or raw `free-sfx-library/` folders.**
+8. **Banned:** `_assets_3d/` (Kenney low-poly), raw `>3.5s` anime clips/manga scans, `MMAudio V2`, `TangoFlux`, `ControlFoley`, `SonyResearch/Woosh`, `HunyuanVideo-1.5`, `XTTS-v2`, `F5-TTS`, `Fish Audio S2 Pro`, `Chatterbox`, `Veo 3.1 Preview`, `Sora`, `640×360 AnimateDiff`.
