@@ -1,6 +1,6 @@
 # YouTube Workspace Rules & Instant Context (`Desktop\YT`)
 
-> **Always read [`PRODUCTION_STANDARDS_BIBLE.md`](PRODUCTION_STANDARDS_BIBLE.md) before modifying workflows or generating episode assets.**
+> **Always read [`SOP_V2_STUDIO.md`](SOP_V2_STUDIO.md), [`TRASH_TO_GOLD_WORKFLOW.md`](TRASH_TO_GOLD_WORKFLOW.md), and [`PRODUCTION_STANDARDS_BIBLE.md`](PRODUCTION_STANDARDS_BIBLE.md) before modifying workflows or generating episode assets.**
 
 ## Hard Project Invariants (Zero Assumptions / Zero Wasted Compute)
 
@@ -11,10 +11,12 @@
    - **Kaggle `2× T4` (Primary Free Cloud Multiplier):** `30 hrs/wk` (`~125 hrs/mo`), `2×15 GB` VRAM, `30–32 GB` system RAM, headless Save & Run All. GPU 0: `MiniMax-H3` (`sfumato-ai/MiniMax-H3-INT4` / `unsloth/MiniMax-H3-GGUF` + `wawo-123/tela-rtx20xx-sm75`, India OK) · GPU 1: `QuantStack/Wan2.2-I2V-A14B-GGUF` (`Q4_K_M` + LightX2V) + `IndexTeam/Index-anisora` V3.2 (Apache 2.0 2D anime!).
    - `colabA` (`konarkofficial@gmail.com`) & `colabB` (`konarksesto@gmail.com`): **Free-Tier T4 (~14.9 GB VRAM / ~12.7 GB RAM)** — strictly for `Wan 2.2 TI2V-5B-GGUF`, Whisper, TTS, Real-ESRGAN upscaling (never hot-swap after cooldowns!).
    - **2× Google Flow Free Accounts:** `100 cr/day` (`50×2`, non-rolling = `3,000 cr/mo`) → `Veo 3.1 Lite` (`10 cr / 8s`) & `Omni Flash 1.2` (`3 cr/s` 720p) daily ritual.
-   - **Local Windows 11 RTX 4050 (`6 GB VRAM`) + `E:\BlenderStudio\` (`923.8 MB` studio vault on `172 GB` free `E:`):**
-     - **Blender 5.3.1** (`C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`) + `mcp-for-blender` + **14 official extensions** + **28 `EL4CTEO/blender-skills`** + `E:\BlenderStudio\templates\anime_science_studio.blend` + `E:\BlenderStudio\asset_library\core_materials_and_kitbash.blend` + `BLENDER_REALISM_WORDLIST.md` (**always read before modeling/lighting!**).
-     - **Pre-Downloaded `E:\BlenderStudio\tools\` + Global Skills:** `autoclip` (10-min → `9:16` Shorts), `rea-video` (competitor shot-by-shot analysis → `VIDEO.md`), `ffmpeg-skill`, `lemo-opuscar` (~100 film styles), `video-shotcraft` (120+ Remotion shot recipes).
-     - **Pre-Installed Local CLI/Python Toolkit:** `hyperframes@0.10.63`, `@gltf-transform/cli@4.5.1`, `three@0.188.0`, `edge-tts`, `librosa`, `scenedetect`, `opencv-python-headless`, `faster-whisper`, `kokoro`, `yt-dlp`.
+   - **Local Windows 11 RTX 4050 (`6 GB VRAM`) + `E:\BlenderStudio\` (`994.10 MB` studio vault on `E:`):**
+     - **Blender 5.3.1** (`C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`) + `mcp-for-blender` + `camera_shakify` + **14 official extensions** + **28 `EL4CTEO/blender-skills`** + `E:\BlenderStudio\templates\anime_science_studio.blend` + `E:\BlenderStudio\asset_library\core_materials_and_kitbash.blend` + `BLENDER_REALISM_WORDLIST.md` (**always read before modeling/lighting!**).
+     - **Color, Type & AI Fix Packs (`E:\BlenderStudio\`):** `luts/slaycamera-luts/` (unified `.cube` LUT), `fonts/` (5 OFL fonts: `BebasNeue-Regular.ttf`, `Syne.ttf`, `Inter.ttf`, `JetBrainsMono.ttf`, `SpaceGrotesk.ttf`), `tools/fixslop/` (tail-frame AI patcher).
+     - **Pre-Downloaded `E:\BlenderStudio\tools\` + Global Skills:** `autoclip` (10-min → `9:16` Shorts), `rea-video` (competitor shot-by-shot telemetry → `VIDEO.md`), `ffmpeg-skill`, `lemo-opuscar` (~100 film styles), `video-shotcraft` (120+ Remotion shot recipes).
+     - **Pre-Installed Local CLI/Python Toolkit:** `hyperframes@0.10.63`, `@gltf-transform/cli@4.5.1`, `three@0.188.0`, `edge-tts`, `librosa`, `scenedetect`, `opencv-python-headless` (ONLY — never duplicate `opencv-python`!), `faster-whisper`, `kokoro`, `yt-dlp`.
+     - **Free-GPU LLM/VLM Token Multiplier (`TRASH_TO_GOLD_WORKFLOW.md` §4 — Drop-Box Batch, ZERO Colab tunnels!):** Kaggle `2×T4` (`Qwen3.8-27B`, `gemma-4-26B-A4B`, `Qwen3-Coder-30B-A3B`, `gemma-4-31B-it-qat`) + Colab `1×T4` (`gemma-4-12B-it-qat` audio+vision+text critic, `Qwen3.5-9B`).
      - **Three.js `r188` + HyperFrames `0.10.63`** (`_libs_3d/`, `_assets_pbr/`, `workflows/qa_3d_probe.py`).
      - **Model Routing (Save Antigravity Quota ~83%):** Default inside Antigravity = **`Hydrogen Medium`** (fresh chat/scene) · `Helium High` = surgical single-shot shader/geometry bugs only · `Helium Extra High` = **free Google AI Studio Web (`BrowserOS Neo`)** · Repetitive render/QA/align/mux = **0-token Python/CLI**.
 3. **Locked 2026 Studio Stack (Upgraded — Zero Cheap/PPT/Potato Components):**
@@ -34,6 +36,7 @@
    - **Anti-PPT `<= 6.2s`, Still-Hold `<= 16s` & Zero-Duplicate Cap:** Never hold a plain Manim/slide screen (`viewport=None`, non-chapter) longer than `6.2s`, never hold a single still image longer than `16.0s`, and **never reuse the same `viewport` file or repeat a line twice in one episode**.
    - **TTS & Hook:** Spell out spoken units (`"miles per hour"`, never `"mph"`), and open hooks with an unnamed human (`"Imagine someone..."`) before revealing the anime character.
    - **Content-ID & YPP:** `<= 3.5s` per anime sub-cut, `<= 35%` total anime motion, `100%` muted anime audio (`-an`), zero gore `<30s`.
-6. **Pre-Built 3D Asset Library & HyperFrames (`_assets_3d/`):**
-   - **4,812 CC0 `.glb` 3D models** (49 Kenney packs: `car`, `building`, `city-commercial`, `city-industrial`, `city-roads`, `train`, `weapon`, `space-station`, `nature`, `mini-characters`, etc.) are indexed in [`_assets_3d/manifest.json`](_assets_3d/manifest.json).
-   - **Rule:** NEVER waste compute scripting Blender `bpy` or procedural 3D primitives from scratch. Load pre-built `.glb` models from `_assets_3d/` inside **HyperFrames (`0.10.49`, local CLI, telemetry disabled)** + Three.js WebGL2 for `4–15s` sub-shots, and stitch with `Manim CE` + `FFmpeg`.
+6. **Trash-to-Gold & 3D Studio Pipeline (Replaces Banned Kenney `_assets_3d/`):**
+   - **Prepend `[GOLD-PASS RENDER CONTRACT]`** from [`TRASH_TO_GOLD_WORKFLOW.md`](TRASH_TO_GOLD_WORKFLOW.md) to every Three.js, Blender `bpy`, HyperFrames, Remotion, or AI-video prompt.
+   - **BANNED:** Boxy low-poly Kenney `.glb` models (`_assets_3d/` deleted & gitignored), flat primitive rings, legacy Three.js `r188` APIs (`RGBELoader`, `Clock`, `PCFSoftShadowMap`, `SSAOPass`, `GTAOPass`, `SSRPass`), and `zscale=t=bt709` on sRGB/Blender PNGs (use `zscale=min=gbr:rin=full:m=bt709:r=limited,format=yuv420p,setparams=...`).
+   - **Master Assets:** Load Poly Haven CC0 props, 2K HDRIs, 2K PBR packs (`SurfaceImperfections001/003`), and NASA GLBs from `E:\BlenderStudio\assets\`, export clean `.glb` to `_blender_exports/`, verify Three.js scenes with `workflows/qa_3d_probe.py`, and follow the 10-phase execution clock (`30 fps CFR`, `48 kHz` audio-first) in [`SOP_V2_STUDIO.md`](SOP_V2_STUDIO.md).

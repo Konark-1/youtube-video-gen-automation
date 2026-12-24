@@ -17,7 +17,14 @@
 01-flagship-ip-channel/episodes/*/clips/
 01-flagship-ip-channel/episodes/*/final/
 .cache/
+.cache_*/
+workflows/media/
 __pycache__/
 *.pyc
 node_modules/
-_assets_3d/kenney/
+_assets_3d/
+_assets_pbr/
+_libs_3d/
+**/.hyperframes/
+01-flagship-ip-channel/episodes/*/.hf_*/assets/
+01-flagship-ip-channel/_raw_sources/
