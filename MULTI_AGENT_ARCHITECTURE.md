@@ -130,3 +130,24 @@ Validated by **`python workflows/validate_blueprint.py <path>`** before ANY rend
    - `yt-chapters/chapters.py` (validates YouTube chapter rules!)
    - `yt-retention/retention.py` (reads Studio retention CSV after launch!)
    - `yt-edit/deadair.py` (transcript dead-air EDL!)
+
+---
+
+## 6. Per-Subagent Skill Routing Matrix (100% Coverage, Zero Context Bloat)
+
+> **Rule:** Never load all 97+ skills into one chat! Each Wave worker receives `"skills_to_load": [...]` inside its `task_card.json` and loads **ONLY** its own domain skills below — guaranteeing every enhancement skill we installed actually runs!
+
+| Wave / Subagent | Mandatory Skills (Load on Start) | On-Demand Specialist Skills (Load Only If Shot Needs It) |
+| :--- | :--- | :--- |
+| **W1: Scout & Director** | `helium`, `browseros-neo`, `yt-viral`, `yt-script`, `yt-package`, `rea-video` | `yt-plan`, `yt-audit`, `style-sampling`, `reverse-any-video`, `brandkit` *(thumbnails/identity)* |
+| **W2: Asset Scout & Vault** | `browseros-neo`, `blender-core`, `blender-asset-qa`, `threejs-asset-pipeline` | `blender-retopology-uv`, `blender-texture-baking`, `blender-game-optimization` *(LOD0/1/2)* |
+| **W3-A: Blender `5.3.1` Hero** | `blender-core`, `blender-scene-setup`, `blender-lighting-lookdev`, `blender-pbr-materials`, `blender-camera-framing`, `blender-rendering`, `blender-compositing` | `blender-environment-kits` *(trees/plants/grass/rooms)*, `blender-geometry-nodes`, `blender-hardsurface-modeling`, `blender-simulation`, `blender-weather-fx` *(rain/night/fog)*, `blender-stylized-npr` *(anime cel)*, `blender-animation`, `blender-character-rigging`, `blender-clothing`, `blender-facial-shapekeys`, `blender-hair-grooming`, `blender-export-pipelines` *(`.glb` export)*, `camera_shakify` |
+| **W3-B: AI Video Gen (Flow / T4)** | `browseros-neo`, `media-use` | `fixslop` *(tail-frame repair)* |
+| **W3-C: HyperFrames / Three.js / Motion** | `hyperframes`, `hyperframes-registry`, `hyperframes-cli`, `threejs-fundamentals`, `threejs-lighting`, `threejs-materials`, `threejs-postprocessing`, `animation-basics`, `motion-design` | `threejs-shaders`, `threejs-animation`, `threejs-physics`, `threejs-geometry`, `threejs-loaders`, `threejs-labels`, `remotion-best-practices`, `remotion-create`, `remotion-captions`, `remotion-maps`, `remotion-elements`, `motion-canvas`, `motion-canvas-agent`, `lemo-opuscar`, `video-shotcraft`, `high-end-visual-design`, `remotion-to-hyperframes` |
+| **W3-D: Audio, SFX & Foley** | `audio-sfx-foley`, `free-sfx`, `media-use` | `soundza-remotion`, `plinkfx`, `threejs-audio`, `yt-edit` *(deadair.py EDL)* |
+| **W4: Assembly, QC & Polish** | `ffmpeg-skill`, `verification-before-completion` | `systematic-debugging` *(on retries/crashes)*, `blender-video-editing`, `yt-chapters`, `yt-seo` |
+| **W5: Launch & Growth Flywheel** | `autoclip`, `yt-shorts`, `yt-chapters`, `yt-seo`, `browseros-neo` | `yt-retention` *(post-launch CSV)*, `yt-comment`, `yt-audit` |
+
+### Quick Verification
+- **24/28 `blender-*` skills** *(4 niche skills left optional: `blender-addon-development`, `blender-gaussian-splats`, `blender-pipeline-automation`, `blender-sculpting`)* · **15/18 `threejs-*` skills** *(excluding VR `webxr`/React wrapper/exporters unless needed)* · **11/11 `yt-*` skills** · **All audio/SFX skills (`audio-sfx-foley`, `free-sfx`, `soundza-remotion`, `plinkfx`, `media-use`)** · **All motion/video skills (`hyperframes*`, `remotion-*`, `motion-canvas*`, `animation-basics`, `motion-design`, `lemo-opuscar`, `video-shotcraft`, `rea-video`, `autoclip`, `ffmpeg-skill`, `style-sampling`, `reverse-any-video`)** · **Both QA discipline skills (`verification-before-completion`, `systematic-debugging`)** are now explicitly assigned to a wave!
+- **Bonus Installed Tools:** `camera_shakify`, `fixslop`, `slaycamera-luts`, `filelock 4.6.1`, `pedalboard 0.9.26`, `pyloudnorm`, `faster-whisper`, `opencv-python-headless`.

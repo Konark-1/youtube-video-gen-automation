@@ -6,7 +6,7 @@
 
 ## Mandatory Read List (ONLY These — Do NOT Pollute Context!)
 1. [`00_START_HERE.md`](00_START_HERE.md) — Objective, niche, creator preferences, "Use X for Y" artillery matrix, anti-pollution rules.
-2. [`MULTI_AGENT_ARCHITECTURE.md`](MULTI_AGENT_ARCHITECTURE.md) — `W0→W5` Multi-Agent DAG, **`>= 8.2 min / 492s` floor**, reusable `E:\BlenderStudio\asset_library\` vault (`environments/`, `rooms/`, `props/`, `characters/`), `validate_blueprint.py`, and path-only subagent protocol.
+2. [`MULTI_AGENT_ARCHITECTURE.md`](MULTI_AGENT_ARCHITECTURE.md) — `W0→W5` Multi-Agent DAG, **`>= 8.2 min / 492s` floor**, reusable `E:\BlenderStudio\asset_library\` vault (`environments/`, `rooms/`, `props/`, `characters/`), `validate_blueprint.py`, **Section 6 Per-Subagent Skill Routing Matrix** (pass `skills_to_load[]` per worker!), and path-only protocol.
 3. [`SOP_V2_STUDIO.md`](SOP_V2_STUDIO.md) — 10-phase execution workflow (`30 fps CFR`, `48 kHz`, Red-Team audit).
 4. [`TRASH_TO_GOLD_WORKFLOW.md`](TRASH_TO_GOLD_WORKFLOW.md) — `[GOLD-PASS RENDER CONTRACT]`, 5-Slot Flow prompt, free-GPU LLM/VLM table.
 5. *(For hooks, titles, chapters, outliers, retention)* **`yt-*` skills** (`hookscore.py`, `title.py`, `swipe.py`, `chapters.py`, `deadair.py`, `retention.py`).

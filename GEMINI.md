@@ -3,7 +3,7 @@
 > **On any new chat, read [`00_START_HERE.md`](00_START_HERE.md) first (complete Objective, Goal, Niche, Style, Artillery Matrix & Context Firewall).**  
 > **Active Canonical Docs (ONLY read what your step needs):**
 > - [`00_START_HERE.md`](00_START_HERE.md) — Goal, strategy, preferences, "Use X for Y" matrix, anti-pollution rules
-> - [`MULTI_AGENT_ARCHITECTURE.md`](MULTI_AGENT_ARCHITECTURE.md) — `W0→W5` Multi-Agent DAG, `>= 8.2 min / 492s` floor, reusable `asset_library\` + `validate_blueprint.py`
+> - [`MULTI_AGENT_ARCHITECTURE.md`](MULTI_AGENT_ARCHITECTURE.md) — `W0→W5` Multi-Agent DAG, `>= 8.2 min / 492s` floor, reusable `asset_library\`, `validate_blueprint.py` & **§6 Per-Subagent Skill Routing Matrix**
 > - [`SOP_V2_STUDIO.md`](SOP_V2_STUDIO.md) — 10-phase production SOP (`30 fps CFR`, `48 kHz`, Red-Team audit)
 > - [`TRASH_TO_GOLD_WORKFLOW.md`](TRASH_TO_GOLD_WORKFLOW.md) — `[GOLD-PASS RENDER CONTRACT]`, 5-Slot Flow prompt, free-GPU LLM/VLM table
 > - [`BLENDER_REALISM_WORDLIST.md`](BLENDER_REALISM_WORDLIST.md) — Blender 5.3.1 realism lighting/modeling/camera rules
