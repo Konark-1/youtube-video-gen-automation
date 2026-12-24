@@ -7,11 +7,14 @@
 1. **Concept & Channel Identity:**
    - **Flagship (`01-flagship-ip-channel`):** **Forensic Anime Science & Systems** (`9:45–10:30` `16:9` + `2–3×` `9:16` Shorts/week). Country = `India`, Language = `English (United States)`.
    - **Cashflow (`02-bounty-promo-channel`):** Clipping/bounty channel on Account 2.
-2. **Accounts & Compute Budget ($0 Paid Video API — Conservative Free-Tier Planning):**
-   - `colabA`: `konarkofficial@gmail.com` (**Free-Tier T4 ~14.9 GB VRAM / ~12.7 GB host RAM**, Mon/Wed/Fri hero I2V batch via `LTX-2.5 distilled Q3_K_M`, 2.5h max session — zero Colab Pro assumption).
-   - `colabB`: `konarksesto@gmail.com` (**Free-Tier T4 ~14.9 GB VRAM / ~12.7 GB host RAM**, Tue/Thu fallback batch via `Wan 2.2 TI2V-5B Turbo Q8_0` + audio — never hot-swap after cooldowns!).
-   - **Optional Legal Multiplier:** Kaggle Notebooks (`30 hrs/wk`, `2× T4`, `32 GB` system RAM, headless).
-   - **Local:** Windows 11 laptop with **6 GB RTX 4050** — primary engine for **Three.js r188 + Poly Haven PBR + HDRI HyperFrames 3D**, `Z-Image-Turbo`/`FLUX.2-klein-4B` keyframes, `Stable Audio 3 Small SFX`, `ACE-Step 1.5` music, `faster-whisper` kinetic captions, and `Motion Canvas`/`Remotion`.
+2. **Accounts & Compute Budget ($0 Paid Video API — 3 Flagship 10-Min Videos / Month):**
+   - **Kaggle `2× T4` (Primary Free Cloud Multiplier):** `30 hrs/wk` (`~125 hrs/mo`), `2×15 GB` VRAM, `30–32 GB` system RAM, headless Save & Run All. GPU 0: `MiniMax-H3` (`sfumato-ai/MiniMax-H3-INT4` / `unsloth/MiniMax-H3-GGUF` + `wawo-123/tela-rtx20xx-sm75`, India OK) · GPU 1: `QuantStack/Wan2.2-I2V-A14B-GGUF` (`Q4_K_M` + LightX2V) + `IndexTeam/Index-anisora` V3.2 (Apache 2.0 2D anime!).
+   - `colabA` (`konarkofficial@gmail.com`) & `colabB` (`konarksesto@gmail.com`): **Free-Tier T4 (~14.9 GB VRAM / ~12.7 GB RAM)** — strictly for `Wan 2.2 TI2V-5B-GGUF`, Whisper, TTS, Real-ESRGAN upscaling (never hot-swap after cooldowns!).
+   - **2× Google Flow Free Accounts:** `100 cr/day` (`50×2`, non-rolling = `3,000 cr/mo`) → `Veo 3.1 Lite` (`10 cr / 8s`) & `Omni Flash 1.2` (`3 cr/s` 720p) daily ritual.
+   - **Local Windows 11 RTX 4050 (`6 GB VRAM`) + `E:\BlenderStudio\` (`172 GB` free):**
+     - **Blender 5.3.1** (`C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`) + `mcp-for-blender` + **28 `EL4CTEO/blender-skills`** + `E:\BlenderStudio\templates\anime_science_studio.blend` + `E:\BlenderStudio\asset_library\core_materials_and_kitbash.blend` + `E:\BlenderStudio\BLENDER_REALISM_WORDLIST.md` (**always read before modeling/lighting!**).
+     - **Three.js `r188` + HyperFrames `0.10.63`** (`_libs_3d/`, `_assets_pbr/`, `workflows/qa_3d_probe.py`).
+     - **Model Routing (Save Antigravity Quota ~83%):** Default inside Antigravity = **`Hydrogen Medium`** (fresh chat/scene) · `Helium High` = surgical single-shot shader/geometry bugs only · `Helium Extra High` = **free Google AI Studio Web (`BrowserOS Neo`)** · Repetitive render/QA/align/mux = **0-token Python/CLI**.
 3. **Locked 2026 Studio Stack (Upgraded — Zero Cheap/PPT/Potato Components):**
    - **Hero Video (`2×` Google Flow Free Credits):** `100 cr/day` total — `Omni Flash 1.2` (`24 cr / 8s`) & `Veo 3.1 Lite` (`10 cr / 8s`). *(Veo 3.1 Preview, Veo 3.1 Fast/Quality, and Sora are retired/banned.)*
    - **Colab T4 Quantized Hero I2V (`workflows/colab_t4_free_video_gen.py`):** **#1** `unsloth/LTX-2.5-GGUF` (`distilled/ltx-2.5-22b-distilled-Q3_K_M.gguf` or `UD-Q2_K_XL` w/ 48 kHz audio, 3-stage subprocess split, `FP16`/`SDPA`/`cudnn.benchmark=False`); **#2** `hum-ma/Wan2.2-TI2V-5B-Turbo-GGUF` (`Q8_0`, Apache 2.0).
