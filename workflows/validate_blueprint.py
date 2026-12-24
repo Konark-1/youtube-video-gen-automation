@@ -109,7 +109,7 @@ def main() -> int:
         print("Usage: python workflows/validate_blueprint.py <episode_blueprint.json>")
         return 2
     p = Path(sys.argv[1])
-    bp = json.loads(p.read_text(encoding="utf-8"))
+    bp = json.loads(p.read_text(encoding="utf-8-sig"))
     errs = validate(bp)
     total_f = sum(int(s["end_frame"]) - int(s["start_frame"]) for s in bp.get("shots", []))
     if errs:
