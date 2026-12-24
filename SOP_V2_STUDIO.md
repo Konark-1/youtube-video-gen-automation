@@ -43,15 +43,16 @@
 - **Output:** `epXX/03_audio/master_audio_spine.wav` + `sfx_cues.json` + `timeline_audio.json`.
 - **Gate:** Zero silent action shots · Zero pronunciation errors · VO peak `≤-1.0 dBTP` · `48 kHz` stereo PCM · `-14.0 ± 0.5 LUFS` · word end matches audio within `±0.1s` · runtime `9:30–10:30`.
 
-### PHASE 4 — Visual Bible, 5-Tier Allocation & `shot_manifest.json` (Day 4)
-- **Lane:** `Helium High` surgical + `Kaggle 2×T4` (`gemma-4-26B-A4B-it` strict JSON) + `AI Studio Web $0` (`nano-banana-3` start keyframes)
+### PHASE 4 — Visual Bible, Component License Audit, 5-Tier Allocation & `shot_manifest.json` (Day 4)
+- **Lane:** `search_web` + **`BrowserOS Neo`** (CC0 asset search + free `nano-banana-3` + Image-to-3D) + `Helium High` surgical + `Kaggle 2×T4` (`gemma-4-26B-A4B-it` strict JSON)
+- **Mandatory Search-First Order:** (1) `E:\BlenderStudio\assets\` → (2) **CC0/PD online** (`Poly Haven`, `NASA 3D`, `Smithsonian`, `ambientCG`, `Sketchfab` CC0 badge; log in `epXX/04_plan/asset_licenses.md`) → (3) **Free commercial-safe Image-to-3D** (`TRELLIS.2` MIT, `Hunyuan3D` India OK, `TripoSG/TripoSR` MIT, `Meshy Free` w/ CC BY 4.0 credit; **NO `Tripo`/`Rodin` free web!**) → (4) Blender `bpy` from scratch ONLY last.
 - **Split:** `~55%` HyperFrames / `lemo-opuscar` / `video-shotcraft` / Manim · `~20%` Three.js `r188` · `~12%` Blender `5.3.1` Cycles/AgX (4–6 hero plates) · `~13%` Google Flow (`Veo 3.1 Lite` / `Omni Flash 1.2`).
-- **Output:** `epXX/04_plan/shot_manifest.json` + `style_bible.md` + `keyframes/*.png`.
-- **Gate:** Schema valid · `sum(frames_total) == round(dur * 30)` · every Flow shot has a `nano-banana-3` start frame · no shot `>8.0s` without camera move/reveal · `[GOLD-PASS RENDER CONTRACT]` attached.
+- **Output:** `epXX/04_plan/shot_manifest.json` + `asset_licenses.md` + `style_bible.md` + `keyframes/*.png`.
+- **Gate:** Schema valid · 100% external assets verified commercial-safe (`CC0`/`PD`/`CC-BY` logged) · `sum(frames_total) == round(dur * 30)` · every Flow shot has a `nano-banana-3` start frame (via **`BrowserOS Neo`**!) · no shot `>8.0s` without camera move/reveal · `[GOLD-PASS RENDER CONTRACT]` attached.
 
 ### PHASE 5 — Parallel Asset & Shot Rendering (Days 5–7 — GPU Mutex!)
-- **5A Blender `5.3.1` Hero Plates:** `Hydrogen Medium` builds `.blend` via `mcp-for-blender` + `E:\BlenderStudio\` + `camera_shakify` → **0-token CLI** renders **PNG sequence** (`Overwrite OFF / Placeholders ON` for crash resume!).
-- **5B Google Flow Clips:** Image-to-video from `keyframes/*.png` (1 camera move + 1 action) + `JuneYaooo/fixslop` for broken tail frames.
+- **5A Blender `5.3.1` Hero Plates:** `Hydrogen Medium` builds `.blend` via `blender` MCP + `E:\BlenderStudio\` + `camera_shakify` → export grey blockout PNGs when helpful → **`BrowserOS Neo`** feeds blockout into **free Nano Banana / Gemini Pro Web** for realistic hero keyframes (bypasses Blender's paid `Images (Nano Banana)` / `Video (H3)` toggles!) → **0-token CLI** renders **PNG sequence** (`Overwrite OFF / Placeholders ON`).
+- **5B Google Flow Clips (`BrowserOS Neo`):** Image-to-video from `keyframes/*.png` (1 camera move + 1 action) + `JuneYaooo/fixslop` for broken tail frames.
 - **5C Code Scenes (`Three.js r188` + `HyperFrames` + `lemo-opuscar` + `video-shotcraft` + `Manim`):** `Kaggle Qwen3-Coder-30B-A3B` bulk gen → `Hydrogen Medium` surgical tweak → **`qa_3d_probe.py`** + render. Top-level `CONFIG` object exposed in every scene.
 - **Gate:** Exact frame count `±0` · `1920×1080` · 0 console/WebGL errors · no legacy `r188` APIs · 0 black/corrupt frames.
 
