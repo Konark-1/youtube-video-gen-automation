@@ -1,56 +1,25 @@
 # Project 01 — Flagship Channel Task Checklist (`TASKS.md`)
 
----
+> **Full Strategy & Artillery:** [`../00_START_HERE.md`](../00_START_HERE.md) · **10-Phase SOP:** [`../SOP_V2_STUDIO.md`](../SOP_V2_STUDIO.md)
 
-## Phase 0: Day-1 Account Setup & Verification (~60 mins)
-- [ ] Create **Chrome Profile 1** (Flagship IP) — ensure all VPNs/proxies are **OFF**.
-- [ ] Create **Google Login A** (e.g., `ops.<channel>@gmail.com`) and enable **2FA**.
-- [ ] Go to `youtube.com/account` → Create a **Brand Account** (Account 1).
-- [ ] Choose flagship track: **[ ] Plan 1A (`@CutawayLab` / Mega-Engineering)** OR **[ ] Plan 1B (`@AfterSecondOne` / Extreme Physics "What If" 2.0)**.
-- [ ] Design & upload channel logo, banner, handle, and About section (include clean business inquiry email).
-- [ ] In **YouTube Studio → Settings → Channel → Feature eligibility**:
-  - [ ] Complete **Phone Verification** (slot `1/2` per year) to unlock custom thumbnails & `>15m` uploads.
-  - [ ] Complete **Advanced Features** (Indian ID or 30s video verification) to unlock **Test & Compare** A/B thumbnails, clickable description links, and pinned comments.
-- [ ] Configure defaults: Country = `India`, Video Language = `English (United States)`, Category = `Science & Technology` (or `Education`), `Made for Kids` = `No`.
-- [ ] Enable Google AI Studio paid billing (`gemini-omni-1.2-flash`) and set a hard **`$120/mo` budget alert**.
-- [ ] **48-Hour Organic Warm-Up:** Watch and subscribe to `5–8` top Tier-1 niche channels (`10 min/day` for 2 days) before uploading Episode #1.
+## Active One-Time Finishers
+- [ ] **YouTube Studio Phone Verification:** Verify phone number on `konarkofficial@gmail.com` to unlock custom thumbnails, then upload `ep01_thumbnail.jpg` for [Ep-01](https://youtu.be/r_KafdZuk3A).
+- [ ] **Blender 5.3.1 Add-on Toggle (Optional):** Check **`Poly Haven`** under *MCP for Blender → Asset Libraries* (100% free CC0, no API key needed).
+- [ ] *(Optional SFX boost)* Drop the free **Sonniss #GameAudioGDC 2026 Bundle** into `E:\BlenderStudio\sfx\custom\`.
 
----
+## Next Production Cycle — Episode 02 (`SOP_V2_STUDIO.md`, `$0` Paid API)
+- [ ] **Phase 0:** Check Kaggle `2×T4` quota (`≥15 hrs`), confirm `E:\` free `≥100 GB`, run daily `2×50 = 100 cr` Google Flow drip.
+- [ ] **Phase 1:** `rea-video` telemetry X-Ray (delete competitor MP4s immediately!) → lock contrarian thesis + title (`≤55 chars`) + thumbnail concept in AI Studio Web (`gemini-helium` Extra High).
+- [ ] **Phase 2:** Script (`1,450–1,650 words`, unnamed mystery hook first, `"miles per hour"` spoken units, 1–2 deadpan meme AV beats) → Gemma critic pass.
+- [ ] **Phase 3:** Lock `master_audio_spine.wav` (`48 kHz`, `-14.0 LUFS / ≤-1.0 dBTP`) + `sfx_cues.json` via `workflows/sfx_engine.py` (**zero silent actions!**) + `workflows/captions_kinetic.py`.
+- [ ] **Phase 4:** Build `shot_manifest.json` + `nano-banana-3` start keyframes (`[GOLD-PASS RENDER CONTRACT]`).
+- [ ] **Phase 5:** Render Blender `5.3.1` hero plates (PNG sequences, `blender` MCP) + Three.js `r188` (`qa_3d_probe.py`) + HyperFrames/`lemo-opuscar`/`video-shotcraft` + Flow clips (`fixslop` tail repair).
+- [ ] **Phase 6:** Normalize `zscale m=bt709:r=limited + setparams`, apply 1 `.cube` LUT (`E:\BlenderStudio\luts\`), two-pass `-14.0 LUFS` mux.
+- [ ] **Phase 7:** `4×4` contact sheet QA (`gemma-4-12B` audio+vision critic / `Qwen3.8-27B`) + patch failed `CONFIG`s only.
+- [ ] **Phase 8:** Final `1080p30 CFR` encode → **Unlisted upload gate (`HD + 0 copyright claims`)** → flip **Public** + `AI use` disclosure if photorealistic AI clips used.
+- [ ] **Phase 9:** Slice `8–12` `9:16` Shorts via `autoclip` (fresh 0–2s hook, "Related Video" → flagship), delete temp `f_*.png`, commit & tag `ep02-shipped`.
 
-## Phase 1: Weeks 1–2 — Setup, R2V Library & Pilot (`Dec 3 – Dec 17, 2026`)
-- [ ] Build master **R2V Reference Library** (`3–6` locked style/cutaway/prop images; zero real human faces).
-- [ ] Build reusable NLE template pack (lower-thirds, blueprint overlays, kinetic number counters, SFX whooshes/risers).
-- [ ] Produce & publish **Episode #1** (`8–10m` `16:9`) + **3–4 companion `9:16` Shorts** (linked via Related Video).
-- [ ] Produce & publish **Episode #2** (`8–10m` `16:9`) + **3–4 companion `9:16` Shorts**.
-- [ ] Open **Xflow** or **Skydo** account for future USD B2B/sponsor invoices (RBI PA-CB + free eFIRA).
-- [ ] Apply to **PartnerStack** and `5` recurring SaaS/AI affiliate programs (`Beehiiv`, `Framer`, `n8n`, `Kit`, `Synthesia`).
-
----
-
-## Phase 2: Weeks 3–6 — Weekly Shipping & B2B Cashflow (`Dec 18, 2026 – Jan 14, 2027`)
-- [ ] Ship **Episode #3** + `4` companion Shorts (Sunday `9:00 PM IST`).
-- [ ] Ship **Episode #4** + `4` companion Shorts.
-- [ ] Cut a **45-second 4K B2B AI Commercial Showreel** from best scenes of Episodes `#1–#4`.
-- [ ] Send **`25` personalized cold Loom/video pitches/week** to US/UK D2C & SaaS brands offering a **`$1,200` 72-Hr AI Ad Sprint**.
-- [ ] Ship **Episode #5** + `4` companion Shorts.
-- [ ] Ship **Episode #6** + `4` companion Shorts.
-- [ ] Pin high-intent SaaS affiliate links in all descriptions & pinned comments.
-- [ ] **Week-6 Go/No-Go Check:** Verify `≥1` video `>10K` views OR `≥1,500` watch hrs (if all `<1K` views, pivot sub-angle/packaging immediately).
-
----
-
-## Phase 3: Weeks 7–12 — Compounding, YPP & Micro-Sponsors (`Jan 15 – Mar 3, 2027`)
-- [ ] Ship **Episodes #7–#12** + `24` companion Shorts, doubling down on top-2 performing hooks.
-- [ ] **Jan 31 Checkpoint:** Check if sprint cleared legacy `4,000` watch hrs; otherwise stay on track for `8,000` watch hrs (`Feb 1, 2027` rule).
-- [ ] At **`500` subscribers:** Link AdSense (only now!), submit **Form W-8BEN + PAN**, and activate **YouTube Shopping Affiliate** product tags.
-- [ ] Launch **1 digital workflow/prompt kit** (`$29–$49` on Gumroad/Whop) under a behind-the-scenes bonus video.
-- [ ] Once 30-day median views cross `10K`/video, pitch **micro-sponsorships (`$400–$1,200`/mid-roll)** to Tech/Edu/VPN brands.
-- [ ] Convert B2B sprint clients into **`$2,500/mo` creative retainers**.
-
----
-
-## Mandatory Pre-Publish Audit (Run Before Every Upload)
-- [ ] **AI Disclosure:** `Attributes → AI use` toggled **YES** if any shot has photorealistic altered/synthetic scenes.
-- [ ] **Zero Likeness Risk:** Confirmed zero real living people's faces/voices fed into R2V or depicted synthetically.
-- [ ] **5-Point Creativity Check:** Distinct concept from last 3 uploads; `≥65%` human NLE editing/graphics; zero finance/health/legal/politics AI-persona advice; primary-source facts verified; any archival clips `<5–8s`.
-- [ ] **Tier-1 Check:** English (US) metadata, Test & Compare thumbnails loaded, `Related Video` linked on all companion Shorts.
+## Growth & Monetization Milestones
+- [ ] Ship **3 flagship 10-min videos/mo** + **24–36 Shorts/mo** consistently.
+- [ ] Clear **500 subs** → link AdSense + Form W-8BEN (PAN, 15% US DTAA).
+- [ ] Clear **YPP watch-hours gate** (`Feb 2027` target) + pitch micro-sponsors (`$400–$1,200`) once median 30-day views pass `10K`/video.
