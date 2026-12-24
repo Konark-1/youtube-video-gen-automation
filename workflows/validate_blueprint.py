@@ -28,7 +28,7 @@ VALID_ENGINES = {"BLENDER_53", "FLOW_VIDEO", "THREE_R188", "HYPERFRAMES", "MANIM
 VALID_DIRS = {"L_TO_R", "R_TO_L", "CENTER_PUSH", "STATIC_DIAGRAM"}
 NEUTRAL_DIRS = {"CENTER_PUSH", "STATIC_DIAGRAM"}
 ASSET_RE = re.compile(r"^(env|room|prop|char)\.[a-z0-9_]+\.[a-z0-9_]+\.[a-z0-9_]+\.v[0-9]{2}$")
-ACTION_VERBS = re.compile(r"\b(gun|shoot|shot|fire|blast|explod|slash|katana|sword|clang|shatter|break|boom|sonic|crash|impact|punch|slam|railgun|laser|thunder)\b", re.I)
+ACTION_VERBS = re.compile(r"\b(gunshot|gunfire|gun|shoot|shot|fire|blast|explod\w*|slash\w*|katana|sword|clang|shatter\w*|break\w*|boom|sonic|crash\w*|impact\w*|punch\w*|slam\w*|railgun|laser|thunder\w*)\b", re.I)
 
 
 def validate(bp: dict) -> list[str]:
